@@ -1,0 +1,63 @@
+"""Keep the profile README pictures in step with theme.default."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from generator.build import RENDERERS
+
+PICTURE = re.compile(
+    r'(<picture>\n)'
+    r'(?:[ \t]*<source media="[^"]+" srcset="\./assets/generated/[^"]+">\n)+'
+    r'[ \t]*<img src="\./assets/generated/[^"]+"([^>]*)>'
+    r'(\n[ \t]*</picture>)',
+)
+STEM = re.compile(r'\./assets/generated/([\w-]+?)(?:-mobile)?(?:-light)?\.svg')
+
+
+def sources_for(stem: str, default: str) -> tuple[list[tuple[str, str]], str]:
+    """Media queries and the fallback file for one plate."""
+    if default == "light":
+        return [
+            ("(max-width: 600px) and (prefers-color-scheme: dark)", f"{stem}-mobile.svg"),
+            ("(max-width: 600px)", f"{stem}-mobile-light.svg"),
+            ("(prefers-color-scheme: dark)", f"{stem}.svg"),
+        ], f"{stem}-light.svg"
+    return [
+        ("(max-width: 600px) and (prefers-color-scheme: light)", f"{stem}-mobile-light.svg"),
+        ("(max-width: 600px)", f"{stem}-mobile.svg"),
+        ("(prefers-color-scheme: light)", f"{stem}-light.svg"),
+    ], f"{stem}.svg"
+
+
+def _rewrite(match: re.Match, default: str) -> str:
+    found = STEM.search(match.group(0))
+    if not found or found.group(1) not in RENDERERS:
+        return match.group(0)
+    stem = found.group(1)
+    sources, fallback = sources_for(stem, default)
+    lines = [f'    <source media="{media}" srcset="./assets/generated/{name}">' for media, name in sources]
+    img = f'    <img src="./assets/generated/{fallback}"{match.group(2)}>'
+    return match.group(1) + "\n".join(lines) + "\n" + img + match.group(3)
+
+
+def sync_pictures(path: Path, default: str) -> bool:
+    """Rewrite picture tags in a README. Returns True if the file changed."""
+    text = path.read_text(encoding="utf-8")
+    updated = PICTURE.sub(lambda match: _rewrite(match, default), text)
+    if updated == text:
+        return False
+    path.write_text(updated, encoding="utf-8")
+    return True
+
+
+def sync_readmes(root: Path, default: str) -> list[Path]:
+    """Update every profile README that already points at the generated plates."""
+    changed = []
+    for name in ("README.md", "README.profile.md"):
+        path = root / name
+        if path.exists() and "assets/generated/" in path.read_text(encoding="utf-8"):
+            if sync_pictures(path, default):
+                changed.append(path)
+    return changed
