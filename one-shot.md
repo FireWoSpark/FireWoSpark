@@ -8,3 +8,6 @@
     - RELEASE
     - PR
     - PROJECT/REPO Status
+3. Personal Writing Update, and Personal Website Update
+
+Please do in research on how to make it all automated updated

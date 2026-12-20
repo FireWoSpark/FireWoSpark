@@ -58,9 +58,9 @@ innate_vars:
       - "AWS"
 
 # Featured projects, shown in their own image and named in the galaxy.
-# `profile generate` keeps a listed description and arm, fills a missing
-# description from GitHub, and adds another public repository of this account
-# when fewer than three projects are listed.
+# Leave this list empty: `profile generate` fills it from the account's public
+# repositories. Add an entry only to override a description or arm, or to
+# feature another owner's repository.
 # Each project needs:
 #   repo: "owner/repo-name"   — GitHub repository path (another owner's is fine)
 #   description: "..."        — Short description; defaults to the repository's own

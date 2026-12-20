@@ -317,6 +317,17 @@ def test_a_real_run_writes_featured_projects_back_to_the_config(tmp_path):
     assert "notes" in (tmp_path / "out" / "projects-constellation.svg").read_text(encoding="utf-8")
 
 
+def test_a_real_run_fills_an_empty_projects_list_from_the_live_repositories(tmp_path):
+    import json
+    sample = json.loads((ROOT / "tests" / "fixtures" / "graphql_sample.json").read_text(encoding="utf-8"))
+    path = write_config(tmp_path, dict(CONFIG, projects=[]))
+    main.run(path, tmp_path / "out", demo=False, token="tok", today=TODAY, http=GraphQLOnly(sample))
+    projects = yaml.safe_load(path.read_text(encoding="utf-8"))["projects"]
+    assert [project["repo"] for project in projects] == ["ada/engine", "ada/notes"]
+    featured = (tmp_path / "out" / "projects-constellation.svg").read_text(encoding="utf-8")
+    assert "engine" in featured and "notes" in featured and "No featured projects yet" not in featured
+
+
 def test_demo_mode_does_not_rewrite_the_example_projects(tmp_path):
     before = EXAMPLE.read_text(encoding="utf-8")
     main.run(EXAMPLE, tmp_path / "out", demo=True, token="", today=TODAY)

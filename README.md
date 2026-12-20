@@ -67,7 +67,7 @@
 
 主题在 [`config.yml`](config.yml) 里切换：`mint`、`raw`、`deep-sky`、`cyanotype`、`ember`、`ink`、`moss`。说明见 [`THEMES.md`](THEMES.md)。
 
-`config.yml` 里的 `projects` 可以手写仓库、说明和 `arm`。`profile generate` 会保留这些手写内容，缺说明时用 GitHub 上的仓库描述补上；列出的项目少于 3 个时，再按星标把本账号其余公开仓库补进去，并写回 `config.yml`。星标、语言和最近推送时间每次都从 GitHub 读取。
+`config.yml` 里的 `projects` 可以留空。`profile generate` 会按本账号当前公开仓库自动填写最多 3 个精选项目，并写回 `config.yml`。仓库名单不用手写。只有要覆盖说明或 `arm` 时才需要补对应条目；GitHub 上没有的中文说明可以这样保留。星标、语言和最近推送时间每次都从 GitHub 读取。
 
 GitHub Actions 每 12 小时跑一次，也可以手动触发。它会重新生成 SVG、同步 README 图片，并在 `config.yml` 的精选项目有变化时一起提交。
 

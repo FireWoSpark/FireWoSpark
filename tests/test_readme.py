@@ -146,6 +146,11 @@ def test_sync_projects_rewrites_the_list_and_leaves_the_rest_of_the_file(tmp_pat
     assert yaml.safe_load(text)["projects"] == projects
     assert "username: ada" in text and "default: light" in text
     assert sync_projects(path, projects) is False
+    empty = tmp_path / "empty.yml"
+    empty.write_text("username: ada\nprojects: []\ntheme:\n  default: light\n", encoding="utf-8")
+    assert sync_projects(empty, projects) is True
+    assert yaml.safe_load(empty.read_text(encoding="utf-8"))["projects"] == projects
+    assert empty.read_text(encoding="utf-8").count("projects:") == 1
 
 
 def test_the_version_is_two():

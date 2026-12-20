@@ -188,6 +188,32 @@ def test_auto_projects_fills_a_missing_description_from_github():
         {"repo": "engine", "description": "From GitHub"}]
 
 
+def test_auto_projects_fills_owned_repositories_when_none_are_listed():
+    snap = snapshot([
+        make("solve-it", 1, description="solve your own problem"),
+        make("innate-motion", 0),
+        make("ada", 2, description="Profile"),
+        make("forked", 9, fork=True),
+    ])
+    config = {
+        "innate_vars": [
+            {"name": "Tools", "items": ["Python"], "repos": ["innate-motion"]},
+            {"name": "Index", "items": ["Markdown"], "repos": ["solve-it"]},
+        ],
+        "projects": [],
+    }
+    assert auto_projects(snap, config) == [
+        {"repo": "ada/solve-it", "description": "solve your own problem", "arm": 1},
+        {"repo": "ada/innate-motion", "arm": 0},
+    ]
+
+
+def test_auto_projects_drops_an_owned_repository_github_no_longer_has():
+    snap = snapshot([make("solve-it", 1, description="Index")])
+    assert auto_projects(snap, {"projects": [{"repo": "ada/gone"}, {"repo": "ada/solve-it"}]}) == [
+        {"repo": "ada/solve-it", "description": "Index"}]
+
+
 # ── language shares ──────────────────────────────────────────────────────────
 
 def test_language_shares_are_percentages_of_the_kept_languages_largest_first():

@@ -7,7 +7,7 @@ username: FireWoSpark
 
 profile:
   name: "innate"
-  tagline: "用AI解决自动日常问题"
+  tagline: "用AI解决日常问题"
   bio: |
     把想法变成工具，产品，解决方案，流程，或者可以满足不同需求的东西
   philosophy: '"先解决自己的问题，再看它能不能给别人用。看了再多内容，都不是自己的，Dirty your hands, and Be Hyperless"'
@@ -29,16 +29,16 @@ innate_vars:
     repos:
       - "solve-it"
 
-# Featured projects. `profile generate` keeps these descriptions and arms,
-# fills a missing description from GitHub, and adds a new public repository
-# of this account when fewer than three projects are listed.
+# Featured projects are filled by `profile generate` from this account's
+# public repositories. Leave the list empty to take the current repos.
+# Add an entry only to override a description or arm.
 projects:
-  - repo: "FireWoSpark/solve-it"
-    description: "解决自己日产工具、视频、日常想法的问题"
-    arm: 1
-  - repo: "FireWoSpark/innate-motion"
-    description: "本地 FFmpeg，给 coding agent 用来剪视频"
-    arm: 0
+- repo: FireWoSpark/innate-motion
+  description: "本地 FFmpeg，给 coding agent 用来剪视频"
+  arm: 0
+- repo: FireWoSpark/solve-it
+  description: "解决自己日产工具、视频、日常想法的问题"
+  arm: 1
 
 theme:
   default: "light"

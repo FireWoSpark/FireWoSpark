@@ -139,9 +139,13 @@ def auto_projects(snap: Snapshot, config: dict) -> list:
         key = full_key(project["repo"], login)
         if key in seen:
             continue
-        seen.add(key)
-        entry = {"repo": str(project["repo"]).strip()}
         repo = by_key.get(key)
+        written = str(project["repo"]).strip()
+        own = "/" not in written or written.split("/", 1)[0].lower() == login.lower()
+        if repo is None and own:
+            continue
+        seen.add(key)
+        entry = {"repo": written}
         description = project.get("description") or (repo.description if repo else "")
         if description:
             entry["description"] = description

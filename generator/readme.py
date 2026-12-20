@@ -62,7 +62,7 @@ def sync_projects(path: Path, projects: list) -> bool:
         return False
     block = yaml.safe_dump({"projects": projects}, default_flow_style=False, sort_keys=False,
                            allow_unicode=True).rstrip() + "\n"
-    updated, count = re.subn(r"^projects:\n(?:(?:[ \t].*|- .*)\n?)*", block, text, count=1, flags=re.M)
+    updated, count = re.subn(r"^projects:(?: *\[\])?\n(?:(?:[ \t].*|- .*)\n?)*", block, text, count=1, flags=re.M)
     if count == 0:
         updated = text.rstrip() + "\n\n" + block
     if updated == text:
