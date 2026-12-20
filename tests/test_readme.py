@@ -10,6 +10,7 @@ from generator import build
 from generator.config import validate_config
 from generator.data import load_demo
 from generator.plates import VARIANTS
+from generator.readme import sync_projects
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = {f"{stem}{suffix}.svg" for stem in build.RENDERERS for suffix, _mode, _mobile in VARIANTS}
@@ -133,6 +134,18 @@ def test_the_preview_images_are_what_the_demo_mode_draws_today():
         assert path.exists(), f"{name} is missing: run `make demo`"
         assert path.read_text(encoding="utf-8") == svg, f"{name} is stale: run `make demo`"
     assert {p.name for p in (ROOT / "assets" / "generated").glob("*.svg")} == FILES
+
+
+def test_sync_projects_rewrites_the_list_and_leaves_the_rest_of_the_file(tmp_path):
+    path = tmp_path / "config.yml"
+    path.write_text("username: ada\n\nprojects:\n- repo: ada/engine\n\ntheme:\n  default: light\n",
+                    encoding="utf-8")
+    projects = [{"repo": "ada/engine", "description": "Notes", "arm": 0}]
+    assert sync_projects(path, projects) is True
+    text = path.read_text(encoding="utf-8")
+    assert yaml.safe_load(text)["projects"] == projects
+    assert "username: ada" in text and "default: light" in text
+    assert sync_projects(path, projects) is False
 
 
 def test_the_version_is_two():

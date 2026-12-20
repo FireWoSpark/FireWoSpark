@@ -14,7 +14,7 @@ import yaml
 
 from generator import build, data, model
 from generator.config import ConfigError, full_key, validate_config
-from generator.readme import sync_readmes
+from generator.readme import sync_projects, sync_readmes
 
 logger = logging.getLogger(__name__)
 
@@ -49,6 +49,7 @@ def run(config_path, out_dir, demo: bool, token: str, today: date, http=requests
         for name in pins:
             logger.warning("innate_vars lists the repository '%s', which is not one of the stars drawn; "
                            "check its spelling.", name)
+        config["projects"] = model.auto_projects(snap, config)
     files = build.render_all(config, snap)
 
     out_dir = Path(out_dir)
@@ -58,6 +59,8 @@ def run(config_path, out_dir, demo: bool, token: str, today: date, http=requests
         path = out_dir / name
         path.write_text(svg, encoding="utf-8")
         written.append(path)
+    if not demo and sync_projects(Path(config_path), config["projects"]):
+        logger.info("config.yml projects now follow the live repositories.")
     return written
 
 

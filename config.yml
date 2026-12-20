@@ -29,9 +29,12 @@ innate_vars:
     repos:
       - "solve-it"
 
+# Featured projects. `profile generate` keeps these descriptions and arms,
+# fills a missing description from GitHub, and adds a new public repository
+# of this account when fewer than three projects are listed.
 projects:
   - repo: "FireWoSpark/solve-it"
-    description: "这些尝试的索引：工具、视频、日常想法"
+    description: "解决自己日产工具、视频、日常想法的问题"
     arm: 1
   - repo: "FireWoSpark/innate-motion"
     description: "本地 FFmpeg，给 coding agent 用来剪视频"

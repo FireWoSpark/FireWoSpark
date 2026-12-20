@@ -305,6 +305,24 @@ def test_the_counters_chosen_in_the_config_are_the_ones_drawn(tmp_path):
     assert "repositories" in card and "pull requests" not in card
 
 
+def test_a_real_run_writes_featured_projects_back_to_the_config(tmp_path):
+    import json
+    sample = json.loads((ROOT / "tests" / "fixtures" / "graphql_sample.json").read_text(encoding="utf-8"))
+    path = write_config(tmp_path)
+    main.run(path, tmp_path / "out", demo=False, token="tok", today=TODAY, http=GraphQLOnly(sample))
+    projects = yaml.safe_load(path.read_text(encoding="utf-8"))["projects"]
+    assert [project["repo"] for project in projects] == [
+        "babbage/difference", "ada/engine", "ada/notes"]
+    assert projects[0]["description"] == "A difference engine."
+    assert "notes" in (tmp_path / "out" / "projects-constellation.svg").read_text(encoding="utf-8")
+
+
+def test_demo_mode_does_not_rewrite_the_example_projects(tmp_path):
+    before = EXAMPLE.read_text(encoding="utf-8")
+    main.run(EXAMPLE, tmp_path / "out", demo=True, token="", today=TODAY)
+    assert EXAMPLE.read_text(encoding="utf-8") == before
+
+
 def test_another_username_draws_another_galaxy_from_the_same_data(tmp_path):
     raw = yaml.safe_load(EXAMPLE.read_text(encoding="utf-8"))
     main.run(EXAMPLE, tmp_path / "a", demo=True, token="", today=TODAY)

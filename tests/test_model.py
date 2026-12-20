@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 
 from generator.data import Repo, Snapshot
-from generator.model import (assign_arms, featured, language_shares, recency, visible_repos,
-                             weekly_series)
+from generator.model import (assign_arms, auto_projects, featured, language_shares, recency,
+                             visible_repos, weekly_series)
 
 TODAY = date(2026, 9, 30)
 ARMS = [
@@ -160,6 +160,32 @@ def test_featured_skips_projects_missing_from_the_snapshot_and_caps_at_three():
 def test_featured_finds_a_repository_of_another_owner():
     snap = snapshot([make("engine", 1), make("engine", 900, owner="babbage")])
     assert featured(snap, {"projects": [{"repo": "babbage/engine"}]})[0].stars == 900
+
+
+def test_auto_projects_keeps_a_listed_description_and_arm_and_fills_the_rest():
+    snap = snapshot([
+        make("solve-it", 1, description="From GitHub"),
+        make("innate-motion", 0, description="Motion"),
+        make("notes", 4, description="Notes"),
+        make("forked", 9, fork=True),
+        make("ada", 2, description="Profile"),
+        make("engine", 8, owner="babbage"),
+    ])
+    config = {
+        "innate_vars": [{"name": "Index", "items": ["Markdown"], "repos": ["solve-it"]}],
+        "projects": [{"repo": "ada/solve-it", "description": "手写说明", "arm": 0}],
+    }
+    assert auto_projects(snap, config) == [
+        {"repo": "ada/solve-it", "description": "手写说明", "arm": 0},
+        {"repo": "ada/notes", "description": "Notes"},
+        {"repo": "ada/innate-motion", "description": "Motion"},
+    ]
+
+
+def test_auto_projects_fills_a_missing_description_from_github():
+    snap = snapshot([make("engine", 1, description="From GitHub")])
+    assert auto_projects(snap, {"projects": [{"repo": "engine"}]}) == [
+        {"repo": "engine", "description": "From GitHub"}]
 
 
 # ── language shares ──────────────────────────────────────────────────────────

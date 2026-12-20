@@ -52,6 +52,25 @@ def sync_pictures(path: Path, default: str) -> bool:
     return True
 
 
+def sync_projects(path: Path, projects: list) -> bool:
+    """Rewrite the config's projects list. Returns True if the file changed."""
+    import yaml
+
+    text = path.read_text(encoding="utf-8")
+    loaded = yaml.safe_load(text) or {}
+    if (loaded.get("projects") or []) == projects:
+        return False
+    block = yaml.safe_dump({"projects": projects}, default_flow_style=False, sort_keys=False,
+                           allow_unicode=True).rstrip() + "\n"
+    updated, count = re.subn(r"^projects:\n(?:(?:[ \t].*|- .*)\n?)*", block, text, count=1, flags=re.M)
+    if count == 0:
+        updated = text.rstrip() + "\n\n" + block
+    if updated == text:
+        return False
+    path.write_text(updated, encoding="utf-8")
+    return True
+
+
 def sync_readmes(root: Path, default: str) -> list[Path]:
     """Update every profile README that already points at the generated plates."""
     changed = []

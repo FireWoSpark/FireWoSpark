@@ -118,6 +118,54 @@ class Featured:
     state: str
 
 
+def auto_projects(snap: Snapshot, config: dict) -> list:
+    """Keep listed projects, then fill up to FEATURED_LIMIT from the owner's live repositories.
+
+    A listed description or arm is kept. A new repository takes its GitHub
+    description, and its arm when innate_vars already pins that repository.
+    """
+    login = snap.login
+    by_key = {repo.key: repo for repo in snap.repos}
+    arms = arms_from_config(config)[0]
+    pinned = {}
+    for index, arm in enumerate(arms if isinstance(arms, list) else []):
+        if not isinstance(arm, dict):
+            continue
+        for name in arm.get("repos", []) if isinstance(arm.get("repos"), list) else []:
+            pinned[full_key(name, login)] = index
+
+    projects, seen = [], set()
+    for project in config.get("projects", []):
+        key = full_key(project["repo"], login)
+        if key in seen:
+            continue
+        seen.add(key)
+        entry = {"repo": str(project["repo"]).strip()}
+        repo = by_key.get(key)
+        description = project.get("description") or (repo.description if repo else "")
+        if description:
+            entry["description"] = description
+        if "arm" in project:
+            entry["arm"] = project["arm"]
+        elif key in pinned:
+            entry["arm"] = pinned[key]
+        projects.append(entry)
+
+    owned = [repo for repo in visible_repos(snap, {"projects": []})
+             if repo.owner.lower() == login.lower() and repo.key not in seen]
+    for repo in owned:
+        if len(projects) >= FEATURED_LIMIT:
+            break
+        entry = {"repo": f"{repo.owner}/{repo.name}"}
+        if repo.description:
+            entry["description"] = repo.description
+        if repo.key in pinned:
+            entry["arm"] = pinned[repo.key]
+        projects.append(entry)
+        seen.add(repo.key)
+    return projects
+
+
 def featured(snap: Snapshot, config: dict) -> list:
     """Up to three featured projects, brightest first."""
     by_key = {r.key: r for r in snap.repos}
