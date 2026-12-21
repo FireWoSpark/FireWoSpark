@@ -3,6 +3,12 @@
      or by running: profile generate / readme generate -->
 
 <div align="center">
+  <img src="./assets/intro/profile-intro.gif" width="850" alt="Intro: what this profile draws, the palettes, and how GitHub metrics update">
+</div>
+
+<br/>
+
+<div align="center">
   <picture>
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/generated/innate-header-mobile.svg">
     <source media="(max-width: 600px)" srcset="./assets/generated/innate-header-mobile-light.svg">

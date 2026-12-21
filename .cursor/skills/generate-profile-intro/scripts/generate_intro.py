@@ -11,7 +11,6 @@ import sys
 import tempfile
 from pathlib import Path
 
-import yaml
 from PIL import Image, ImageDraw, ImageFont
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
@@ -31,10 +30,6 @@ FONT_CANDIDATES = [
     Path("/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc"),
 ]
 BG = (242, 250, 246, 255)
-INK = (16, 36, 28, 255)
-MUTED = (97, 113, 106, 255)
-ACCENT = (13, 122, 88, 255)
-CARD = (255, 255, 255, 235)
 BAR = (16, 36, 28, 220)
 CAPTION_TOP = 64
 CAPTION_BOTTOM = 78
@@ -42,13 +37,14 @@ CAPTION_BOTTOM = 78
 # Do not set transform:none. Typeset glyphs live on <g transform="... scale(...)">
 # and CSS transform would override the SVG attribute, exploding the paths.
 RASTER_CSS = """
-html, body { margin: 0; background: #f2faf6; overflow: hidden; }
+html, body { margin: 0; overflow: hidden; }
 svg { display: block; overflow: hidden; }
 svg * { animation: none !important; transition: none !important; }
 .mo, .comet, .edge { opacity: 0 !important; }
 .soft, .arrive, .ignite, .pop, .rise3d { opacity: 1 !important; }
 .ldraw { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
 """
+THEME_BG = (18, 22, 24, 255)
 
 
 def fail(message: str) -> None:
@@ -94,6 +90,21 @@ def load_storyboard(path: Path) -> dict:
     return data
 
 
+def svg_background(svg_text: str) -> str:
+    marker = '<rect width="'
+    start = svg_text.find(marker)
+    if start < 0:
+        start = svg_text.find("<rect ")
+    if start < 0:
+        return "#f2faf6"
+    chunk = svg_text[start : start + 180]
+    fill_at = chunk.find('fill="')
+    if fill_at < 0:
+        return "#f2faf6"
+    fill = chunk[fill_at + 6 : chunk.find('"', fill_at + 6)]
+    return fill or "#f2faf6"
+
+
 def parse_viewbox(svg_text: str) -> tuple[int, int]:
     marker = 'viewBox="'
     start = svg_text.find(marker)
@@ -108,13 +119,14 @@ def parse_viewbox(svg_text: str) -> tuple[int, int]:
 
 def write_plate_html(svg_path: Path, html_path: Path, width: int, height: int) -> None:
     svg = svg_path.read_text(encoding="utf-8")
+    background = svg_background(svg)
     html = f"""<!doctype html>
 <html>
 <head>
 <meta charset="utf-8">
 <style>
 {RASTER_CSS}
-html, body {{ width: {width}px; height: {height}px; }}
+html, body {{ width: {width}px; height: {height}px; background: {background}; }}
 svg {{ width: {width}px; height: {height}px; }}
 </style>
 </head>
@@ -156,7 +168,14 @@ def rasterize_html(chrome: Path, html_path: Path, png_path: Path, width: int, he
         cropped.save(png_path)
 
 
-def rasterize_plates(chrome: Path, svg_dir: Path, plates: list[dict], work: Path, scale: int) -> dict[str, Image.Image]:
+def rasterize_plates(
+    chrome: Path,
+    svg_dir: Path,
+    plates: list[dict],
+    work: Path,
+    scale: int,
+    prefix: str = "",
+) -> dict[str, Image.Image]:
     html_dir = work / "html"
     png_dir = work / "png"
     html_dir.mkdir(parents=True, exist_ok=True)
@@ -170,16 +189,13 @@ def rasterize_plates(chrome: Path, svg_dir: Path, plates: list[dict], work: Path
         height = int(plate.get("height") or 0)
         if width <= 0 or height <= 0:
             width, height = parse_viewbox(svg_path.read_text(encoding="utf-8"))
-        html_path = html_dir / f"{plate['id']}.html"
-        png_path = png_dir / f"{plate['id']}.png"
+        stem = f"{prefix}{plate['id']}"
+        html_path = html_dir / f"{stem}.html"
+        png_path = png_dir / f"{stem}.png"
         write_plate_html(svg_path, html_path, width, height)
         rasterize_html(chrome, html_path, png_path, width, height, scale)
         images[plate["id"]] = Image.open(png_path).convert("RGBA")
     return images
-
-
-def rounded_rect(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], radius: int, fill) -> None:
-    draw.rounded_rectangle(box, radius=radius, fill=fill)
 
 
 def wrap_text(text: str, font: ImageFont.ImageFont, max_width: int, draw: ImageDraw.ImageDraw) -> list[str]:
@@ -198,45 +214,26 @@ def wrap_text(text: str, font: ImageFont.ImageFont, max_width: int, draw: ImageD
     return lines or [text]
 
 
-def render_config_card(config_path: Path, width: int, height: int) -> Image.Image:
-    raw = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
-    profile = raw.get("profile") or {}
-    theme = raw.get("theme") or {}
-    innate = raw.get("innate_vars") or []
-    projects = raw.get("projects") or []
-    image = Image.new("RGBA", (width, height), BG)
-    draw = ImageDraw.Draw(image)
-    title_font = find_font(34)
-    body_font = find_font(24)
-    small_font = find_font(20)
-    rounded_rect(draw, (36, 28, width - 36, height - 28), 22, (255, 255, 255, 255))
-    draw.rounded_rectangle((36, 28, width - 36, height - 28), radius=22, outline=ACCENT, width=3)
-    draw.text((68, 46), "config.yml", font=title_font, fill=ACCENT)
-    lines = [
-        f"username: {raw.get('username', '')}",
-        f"profile.name: {profile.get('name', '')}",
-        f"profile.tagline: {profile.get('tagline', '')}",
-        f"theme.default / light / dark: {theme.get('default', '')} / {theme.get('light', '')} / {theme.get('dark', '')}",
-        "innate_vars:",
-    ]
-    for arm in innate:
-        items = ", ".join(arm.get("items") or [])
-        lines.append(f"  - {arm.get('name', '')}: {items}")
-    lines.append("projects:")
-    for project in projects:
-        repo = project.get("repo", "")
-        desc = project.get("description", "")
-        lines.append(f"  - {repo}")
-        if desc:
-            lines.append(f"    {desc}")
-    y = 100
-    for line in lines:
-        font = small_font if line.startswith("    ") else body_font
-        draw.text((68, y), line, font=font, fill=INK if not line.startswith("    ") else MUTED)
-        y += 32 if font is body_font else 26
-        if y > height - 56:
-            break
-    return image
+def render_theme_strip(theme_images: dict[str, Image.Image], palettes: list[str], gap: int = 28) -> Image.Image:
+    sample = next(iter(theme_images.values()))
+    plate_w, plate_h = sample.size
+    label_h = 56
+    row_h = label_h + plate_h
+    width = plate_w * 2 + gap * 3
+    height = gap + len(palettes) * (row_h + gap)
+    canvas = Image.new("RGBA", (width, height), THEME_BG)
+    draw = ImageDraw.Draw(canvas)
+    label_font = find_font(32)
+    y = gap
+    for palette in palettes:
+        light = theme_images[f"{palette}-light"]
+        dark = theme_images[palette]
+        draw.text((gap, y + 10), f"{palette}  light", font=label_font, fill=(232, 236, 234, 255))
+        draw.text((gap * 2 + plate_w, y + 10), f"{palette}  dark", font=label_font, fill=(232, 236, 234, 255))
+        canvas.paste(light, (gap, y + label_h), light)
+        canvas.paste(dark, (gap * 2 + plate_w, y + label_h), dark)
+        y += row_h + gap
+    return canvas
 
 
 def render_stack(plates: dict[str, Image.Image], order: list[str], gap: int = 28) -> Image.Image:
@@ -298,7 +295,7 @@ def crop_camera(source: Image.Image, zoom: float, focus: tuple[float, float], ou
     scaled_w = max(1, int(round(src_w * scale)))
     scaled_h = max(1, int(round(src_h * scale)))
     scaled = source.resize((scaled_w, scaled_h), Image.Resampling.LANCZOS)
-    canvas = Image.new("RGBA", (out_w, out_h), BG)
+    canvas = Image.new("RGBA", (out_w, out_h), source.getpixel((0, 0)))
     cx = focus[0] * scaled_w
     cy = focus[1] * scaled_h
     left = int(round(cx - out_w / 2))
@@ -350,7 +347,7 @@ def shot_for_time(shots: list[dict], t: float) -> dict:
 def compose_frames(
     storyboard: dict,
     plates: dict[str, Image.Image],
-    config_card: Image.Image,
+    theme_strip: Image.Image,
     frames_dir: Path,
     duration: float,
     fps: int,
@@ -362,7 +359,7 @@ def compose_frames(
     stack = render_stack(plates, order)
     targets = {
         "stack": stack,
-        "config": config_card,
+        "themes": theme_strip,
         **plates,
     }
     total = int(round(duration * fps))
@@ -377,7 +374,7 @@ def compose_frames(
         source = targets[shot["target"]]
         content_h = height - CAPTION_TOP - CAPTION_BOTTOM
         content = crop_camera(source, zoom, focus, width, content_h)
-        frame = Image.new("RGBA", (width, height), BG)
+        frame = Image.new("RGBA", (width, height), source.getpixel((0, 0)))
         frame.paste(content, (0, CAPTION_TOP))
         frame = draw_captions(frame, shot["title"], shot["caption"])
         frame.convert("RGB").save(frames_dir / f"{index:04d}.png")
@@ -442,7 +439,7 @@ def main() -> None:
     parser.add_argument("--repo", default=str(default_repo()))
     parser.add_argument("--storyboard", default=str(DEFAULT_STORYBOARD))
     parser.add_argument("--svg-dir", default="")
-    parser.add_argument("--config", default="")
+    parser.add_argument("--theme-dir", default="")
     parser.add_argument("--out", default="")
     parser.add_argument("--format", choices=("gif", "mp4", "both"), default="gif")
     parser.add_argument("--duration", type=float, default=0)
@@ -464,24 +461,32 @@ def main() -> None:
     height = int(args.height or storyboard["height"])
     scale = int(storyboard.get("scale") or 2)
     svg_dir = Path(args.svg_dir).resolve() if args.svg_dir else repo / "assets" / "generated"
-    config_path = Path(args.config).resolve() if args.config else repo / "config.yml"
+    theme_dir = Path(args.theme_dir).resolve() if args.theme_dir else repo / "assets" / "theme-previews"
     out = Path(args.out).resolve() if args.out else repo / "assets" / "intro" / "profile-intro.gif"
     work = Path(args.work_dir).resolve() if args.work_dir else repo / ".intro-work"
-    if not config_path.is_file():
-        fail(f"config not found: {config_path}")
     if not svg_dir.is_dir():
         fail(f"svg dir not found: {svg_dir}")
+    if not theme_dir.is_dir():
+        fail(f"theme dir not found: {theme_dir}")
     if shutil.which(args.ffmpeg) is None and not Path(args.ffmpeg).is_file():
         fail(f"ffmpeg not found: {args.ffmpeg}")
 
     chrome = find_chrome(args.chrome or None)
     work.mkdir(parents=True, exist_ok=True)
     plates = rasterize_plates(chrome, svg_dir, storyboard["plates"], work, scale)
-    config_card = render_config_card(config_path, 1600, 720)
+    palettes = list(storyboard.get("palettes") or [])
+    if not palettes:
+        fail("storyboard palettes is empty")
+    theme_plates = []
+    for palette in palettes:
+        theme_plates.append({"id": f"{palette}-light", "file": f"{palette}-light.svg"})
+        theme_plates.append({"id": palette, "file": f"{palette}.svg"})
+    theme_images = rasterize_plates(chrome, theme_dir, theme_plates, work, scale, prefix="theme-")
+    theme_strip = render_theme_strip(theme_images, palettes)
     frames_dir = work / "frames"
     if frames_dir.exists():
         shutil.rmtree(frames_dir)
-    frame_count = compose_frames(storyboard, plates, config_card, frames_dir, duration, fps, width, height)
+    frame_count = compose_frames(storyboard, plates, theme_strip, frames_dir, duration, fps, width, height)
 
     gif_path = None
     mp4_path = None
@@ -511,12 +516,13 @@ def main() -> None:
         "width": width,
         "height": height,
         "plates": [plate["file"] for plate in storyboard["plates"]],
+        "palettes": palettes,
         "shots": [shot["id"] for shot in storyboard["shots"]],
         "inputs": {
             "repo": str(repo),
             "storyboard": str(Path(args.storyboard).resolve()),
             "svg_dir": str(svg_dir),
-            "config": str(config_path),
+            "theme_dir": str(theme_dir),
             "format": args.format,
         },
     }

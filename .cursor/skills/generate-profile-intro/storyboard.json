@@ -1,10 +1,11 @@
 {
-  "duration_s": 18,
+  "duration_s": 20,
   "fps": 12,
   "width": 960,
   "height": 540,
   "scale": 2,
   "theme": "light",
+  "palettes": ["mint", "raw", "deep-sky", "cyanotype", "ember", "ink", "moss"],
   "plates": [
     {"id": "header", "file": "innate-header-light.svg", "width": 850, "height": 430},
     {"id": "contrib", "file": "contrib-3d-light.svg", "width": 850, "height": 564},
@@ -15,7 +16,7 @@
     {
       "id": "what",
       "start": 0.0,
-      "end": 5.0,
+      "end": 4.5,
       "title": "这个主页做什么",
       "caption": "用生成的 SVG 画出仓库地图、3D 贡献、技术栈和精选项目",
       "target": "stack",
@@ -26,22 +27,28 @@
       ]
     },
     {
-      "id": "config",
-      "start": 5.0,
-      "end": 9.5,
-      "title": "如何配置",
-      "caption": "改 config.yml 的名字、标语、innate_vars 和 theme，再运行 profile generate",
-      "target": "config",
+      "id": "themes",
+      "start": 4.5,
+      "end": 13.0,
+      "title": "多种配色",
+      "caption": "mint、raw、deep-sky、cyanotype、ember、ink、moss，各有浅色和深色",
+      "target": "themes",
       "camera": [
-        {"t": 0.0, "zoom": 0.52, "focus": [0.50, 0.50]},
-        {"t": 0.55, "zoom": 0.78, "focus": [0.46, 0.42]},
-        {"t": 1.0, "zoom": 0.52, "focus": [0.50, 0.50]}
+        {"t": 0.00, "zoom": 0.45, "focus": [0.50, 0.50]},
+        {"t": 0.12, "zoom": 1.18, "focus": [0.50, 0.07]},
+        {"t": 0.24, "zoom": 1.18, "focus": [0.50, 0.22]},
+        {"t": 0.36, "zoom": 1.18, "focus": [0.50, 0.36]},
+        {"t": 0.48, "zoom": 1.18, "focus": [0.50, 0.50]},
+        {"t": 0.60, "zoom": 1.18, "focus": [0.50, 0.64]},
+        {"t": 0.72, "zoom": 1.18, "focus": [0.50, 0.78]},
+        {"t": 0.84, "zoom": 1.18, "focus": [0.50, 0.93]},
+        {"t": 1.00, "zoom": 0.45, "focus": [0.50, 0.50]}
       ]
     },
     {
       "id": "metrics",
-      "start": 9.5,
-      "end": 14.5,
+      "start": 13.0,
+      "end": 17.0,
       "title": "指标如何自动生成",
       "caption": "GitHub Actions 每 12 小时读取仓库数据，重画 3D 贡献图并提交 SVG",
       "target": "contrib",
@@ -54,8 +61,8 @@
     },
     {
       "id": "close",
-      "start": 14.5,
-      "end": 18.0,
+      "start": 17.0,
+      "end": 20.0,
       "title": "自动更新",
       "caption": "profile generate 写出 assets/generated/，Actions 在有变化时提交",
       "target": "stack",

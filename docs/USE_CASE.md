@@ -230,12 +230,12 @@ profile contrib3d --demo
 
 ## 10. 生成介绍 GIF
 
-适用：需要一段不超过 20 秒的介绍，说明主页做什么、如何配置、指标如何自动生成。镜头会对生成的 SVG 拉近拉远。
+适用：需要一段不超过 20 秒的介绍，说明主页做什么、有哪些配色、指标如何自动生成。镜头会对生成的 SVG 拉近拉远，并依次展示 `mint`、`raw`、`deep-sky`、`cyanotype`、`ember`、`ink`、`moss` 的浅色和深色预览。
 
-先保证 `assets/generated/` 里已有浅色 SVG，再在仓库根目录运行：
+先保证 `assets/generated/` 里已有浅色 SVG，且 `assets/theme-previews/` 已由 `profile preview` 写出，再在仓库根目录运行：
 
 ```bash
-uv run --with pillow --with pyyaml python \
+uv run --with pillow python \
   .cursor/skills/generate-profile-intro/scripts/generate_intro.py \
   --repo . \
   --storyboard .cursor/skills/generate-profile-intro/storyboard.json \

@@ -58,7 +58,16 @@ def main() -> None:
         if not mp4_path.is_file() or mp4_path.stat().st_size < 1000:
             fail(f"mp4 missing or too small: {mp4_path}")
 
-    print(json.dumps({"ok": True, "duration_s": duration, "gif": gif, "mp4": mp4}, ensure_ascii=False))
+    palettes = report.get("palettes") or []
+    if len(palettes) < 7:
+        fail(f"report palettes must list every theme, got {palettes}")
+    shots = report.get("shots") or []
+    if "config" in shots:
+        fail("config shot should not appear in the intro")
+    if "themes" not in shots:
+        fail("themes shot missing")
+
+    print(json.dumps({"ok": True, "duration_s": duration, "gif": gif, "mp4": mp4, "palettes": palettes}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
