@@ -1,5 +1,6 @@
 .venv
 .venv/
+.intro-work/
 innate-profile/
 __pycache__/
 *.pyc

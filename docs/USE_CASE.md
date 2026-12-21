@@ -228,6 +228,23 @@ profile contrib3d --demo
 
 3D 图需要贡献日历，所以本地和 Actions 都要有 `GITHUB_TOKEN`。没有 token 时，这块会显示没有贡献数据。
 
+## 10. 生成介绍 GIF
+
+适用：需要一段不超过 20 秒的介绍，说明主页做什么、如何配置、指标如何自动生成。镜头会对生成的 SVG 拉近拉远。
+
+先保证 `assets/generated/` 里已有浅色 SVG，再在仓库根目录运行：
+
+```bash
+uv run --with pillow --with pyyaml python \
+  .cursor/skills/generate-profile-intro/scripts/generate_intro.py \
+  --repo . \
+  --storyboard .cursor/skills/generate-profile-intro/storyboard.json \
+  --out assets/intro/profile-intro.gif \
+  --format both
+```
+
+输入、输出和校验命令见 [`.cursor/skills/generate-profile-intro/SKILL.md`](../.cursor/skills/generate-profile-intro/SKILL.md)。成片写到 `assets/intro/profile-intro.gif`。
+
 参考：
 
 - [github-profile-3d-contrib](https://github.com/yoshi389111/github-profile-3d-contrib)

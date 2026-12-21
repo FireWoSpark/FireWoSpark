@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "gif": "/Users/patrick/FirewWoSpark/FireWoSpark/assets/intro/profile-intro.gif",
+  "mp4": "/Users/patrick/FirewWoSpark/FireWoSpark/assets/intro/profile-intro.mp4",
+  "report": "/Users/patrick/FirewWoSpark/FireWoSpark/assets/intro/profile-intro.json",
+  "duration_s": 18.0,
+  "fps": 12,
+  "frames": 216,
+  "width": 960,
+  "height": 540,
+  "plates": [
+    "innate-header-light.svg",
+    "contrib-3d-light.svg",
+    "tech-stack-light.svg",
+    "projects-constellation-light.svg"
+  ],
+  "shots": [
+    "what",
+    "config",
+    "metrics",
+    "close"
+  ],
+  "inputs": {
+    "repo": "/Users/patrick/FirewWoSpark/FireWoSpark",
+    "storyboard": "/Users/patrick/FirewWoSpark/FireWoSpark/.cursor/skills/generate-profile-intro/storyboard.json",
+    "svg_dir": "/Users/patrick/FirewWoSpark/FireWoSpark/assets/generated",
+    "config": "/Users/patrick/FirewWoSpark/FireWoSpark/config.yml",
+    "format": "both"
+  }
+}
