@@ -7,13 +7,14 @@ from pathlib import Path
 
 from generator.build import RENDERERS
 
+ASSET = r'(?:\./|\.\./)assets/generated/'
 PICTURE = re.compile(
     r'(<picture>\n)'
-    r'(?:[ \t]*<source media="[^"]+" srcset="\./assets/generated/[^"]+">\n)+'
-    r'[ \t]*<img src="\./assets/generated/[^"]+"([^>]*)>'
+    rf'(?:[ \t]*<source media="[^"]+" srcset="{ASSET}[^"]+">\n)+'
+    rf'[ \t]*<img src="{ASSET}[^"]+"([^>]*)>'
     r'(\n[ \t]*</picture>)',
 )
-STEM = re.compile(r'\./assets/generated/([\w-]+?)(?:-mobile)?(?:-light)?\.svg')
+STEM = re.compile(rf'{ASSET}([\w-]+?)(?:-mobile)?(?:-light)?\.svg')
 
 
 def sources_for(stem: str, default: str) -> tuple[list[tuple[str, str]], str]:
@@ -31,14 +32,19 @@ def sources_for(stem: str, default: str) -> tuple[list[tuple[str, str]], str]:
     ], f"{stem}.svg"
 
 
+def _prefix(match: re.Match) -> str:
+    return "../" if "../assets/generated/" in match.group(0) else "./"
+
+
 def _rewrite(match: re.Match, default: str) -> str:
     found = STEM.search(match.group(0))
     if not found or found.group(1) not in RENDERERS:
         return match.group(0)
     stem = found.group(1)
+    prefix = _prefix(match)
     sources, fallback = sources_for(stem, default)
-    lines = [f'    <source media="{media}" srcset="./assets/generated/{name}">' for media, name in sources]
-    img = f'    <img src="./assets/generated/{fallback}"{match.group(2)}>'
+    lines = [f'    <source media="{media}" srcset="{prefix}assets/generated/{name}">' for media, name in sources]
+    img = f'    <img src="{prefix}assets/generated/{fallback}"{match.group(2)}>'
     return match.group(1) + "\n".join(lines) + "\n" + img + match.group(3)
 
 
@@ -74,7 +80,7 @@ def sync_projects(path: Path, projects: list) -> bool:
 def sync_readmes(root: Path, default: str) -> list[Path]:
     """Update every profile README that already points at the generated plates."""
     changed = []
-    for name in ("README.md", "README.profile.md"):
+    for name in ("README.md", "docs/README.md", "docs/README.profile.md"):
         path = root / name
         if path.exists() and "assets/generated/" in path.read_text(encoding="utf-8"):
             if sync_pictures(path, default):

@@ -33,7 +33,7 @@ def test_nothing_imports_the_old_generator():
 def test_a_config_written_for_version_one_still_validates_and_draws_everything():
     """tests/fixtures/config_v1.yml is the example config as it shipped before the redesign."""
     raw = yaml.safe_load((ROOT / "tests" / "fixtures" / "config_v1.yml").read_text(encoding="utf-8"))
-    assert "color" in raw["galaxy_arms"][0] and len(raw["theme"]) == 9      # it really is the old shape
+    assert "color" in raw["innate_vars"][0] and len(raw["theme"]) == 9      # it really is the old shape
     config = validate_config(raw)
     assert config["themes"] == {"dark": "deep-sky", "light": "deep-sky", "default": "dark", "overrides": {}}
     files = build.render_all(config, load_demo())

@@ -1,4 +1,4 @@
-"""The galaxy plate: geometry, dust, stars, labels and the whole image."""
+"""The header plate: geometry, dust, stars, labels and the whole image."""
 
 import math
 import random
@@ -7,8 +7,8 @@ import re
 import pytest
 
 from generator.motion import Motion
-from generator.plates import galaxy
-from generator.plates.galaxy import PHI, R0, TURNS, Geometry, dust
+from generator.plates import innate
+from generator.plates.innate import PHI, R0, TURNS, Geometry, dust
 from generator.svg import num
 from generator.themes import get_theme
 
@@ -169,7 +169,7 @@ def test_with_few_arms_every_arm_has_the_full_amount_of_dust():
 
 
 @pytest.mark.parametrize("arms", [6, 9, 12, 18])
-def test_with_many_arms_the_dust_thins_so_the_galaxy_never_gets_heavier(arms):
+def test_with_many_arms_the_dust_thins_so_the_innate_never_gets_heavier(arms):
     assert drawn_particles(arms) <= 1.1 * drawn_particles(4)
     assert drawn_particles(arms) >= 0.6 * drawn_particles(4)
 
@@ -191,7 +191,7 @@ def test_bright_particles_of_one_size_share_their_bloom_layers_whatever_their_co
 
 def test_large_particles_stay_on_the_axis_of_the_arm():
     geo = Geometry(False, 2)
-    tile = galaxy._tile(geo, 4000, 1.0, SKY, random.Random("ada"))
+    tile = innate._tile(geo, 4000, 1.0, SKY, random.Random("ada"))
     start = TURNS * 2 * math.pi - PHI
     small = sorted({width for (_c, width, _o, _b) in tile})[:2]
     strays = 0
@@ -199,7 +199,7 @@ def test_large_particles_stay_on_the_axis_of_the_arm():
         for x, y in points:
             s = (math.atan2(y, x) - start) % (2 * math.pi)
             off_axis = abs(math.hypot(x, y) / (R0 * math.exp(geo.b * (start + s))) - 1)
-            if off_axis > galaxy.OFF_AXIS + 1e-6:
+            if off_axis > innate.OFF_AXIS + 1e-6:
                 strays += 1
                 assert width in small, f"a {width}px particle sits {off_axis:.0%} off the arm"
     assert strays > 100          # the test must actually have seen off-axis particles
@@ -214,14 +214,14 @@ import yaml
 
 from generator.config import validate_config
 from generator.data import Repo, load_demo
-from generator.model import Arm, GalaxyModel
-from generator.model import galaxy as galaxy_model
-from generator.plates.galaxy import arm_cuts, place_stars
+from generator.model import Arm, InnateModel
+from generator.model import innate as innate_model
+from generator.plates.innate import arm_cuts, place_stars
 
 
 def demo_model():
     with open("config.example.yml", encoding="utf-8") as handle:
-        return galaxy_model(load_demo(), validate_config(yaml.safe_load(handle)))
+        return innate_model(load_demo(), validate_config(yaml.safe_load(handle)))
 
 
 def repo(name, created, stars=0):
@@ -238,8 +238,8 @@ def test_the_arm_with_most_repositories_reaches_the_rim_and_the_others_are_short
     assert arm_cuts(model, geo) == pytest.approx([196, 196 * (0.5 + 0.5 * 4 / 5), 196 * (0.5 + 0.5 * 1 / 5)])
 
 
-def test_unnamed_arms_of_an_unmatched_galaxy_have_a_fixed_length():
-    model = GalaxyModel(arms=(Arm(None, ()), Arm(None, ())), loose=(), labels=frozenset(), order=())
+def test_unnamed_arms_of_an_unmatched_innate_have_a_fixed_length():
+    model = InnateModel(arms=(Arm(None, ()), Arm(None, ())), loose=(), labels=frozenset(), order=())
     assert arm_cuts(model, Geometry(False, 2)) == pytest.approx([196 * 0.8, 196 * 0.8])
 
 
@@ -247,7 +247,7 @@ def test_unnamed_arms_of_an_unmatched_galaxy_have_a_fixed_length():
 def test_every_star_is_inside_the_frame(mobile):
     model = demo_model()
     geo = Geometry(mobile, len(model.arms))
-    positions = place_stars(model, geo, "galaxy-dev")
+    positions = place_stars(model, geo, "innate-dev")
     assert set(positions) == set(model.order)
     assert all(0 <= x <= geo.width and 0 <= y <= geo.height for x, y in positions.values())
 
@@ -255,7 +255,7 @@ def test_every_star_is_inside_the_frame(mobile):
 def test_stars_on_an_arm_sit_on_its_curve_further_out_the_newer_they_are():
     model = demo_model()
     geo = Geometry(False, len(model.arms))
-    positions = place_stars(model, geo, "galaxy-dev")
+    positions = place_stars(model, geo, "innate-dev")
     for index, arm in enumerate(model.arms):
         radii = [distance(positions[r.key], (geo.cx, geo.cy)) for r in arm.repos]
         assert radii == sorted(radii)
@@ -266,7 +266,7 @@ def test_stars_on_an_arm_sit_on_its_curve_further_out_the_newer_they_are():
 def test_stars_on_an_arm_are_evenly_spaced_from_the_core_to_the_arms_end():
     day = date(2020, 1, 1)
     arm = Arm("Backend", tuple(repo(f"r{i}", day + timedelta(days=30 * i)) for i in range(5)))
-    model = GalaxyModel(arms=(arm,), loose=(), labels=frozenset(), order=tuple(r.key for r in arm.repos))
+    model = InnateModel(arms=(arm,), loose=(), labels=frozenset(), order=tuple(r.key for r in arm.repos))
     geo = Geometry(False, 1)
     positions = place_stars(model, geo, "x")
     radii = [distance(positions[r.key], (geo.cx, geo.cy)) for r in arm.repos]
@@ -277,7 +277,7 @@ def test_stars_on_an_arm_are_evenly_spaced_from_the_core_to_the_arms_end():
 def test_stars_on_an_arm_stay_between_the_core_and_the_arms_cut():
     model = demo_model()
     geo = Geometry(False, len(model.arms))
-    positions = place_stars(model, geo, "galaxy-dev")
+    positions = place_stars(model, geo, "innate-dev")
     for arm, cut in zip(model.arms, arm_cuts(model, geo)):
         for r in arm.repos:
             assert geo.radius * 0.26 <= distance(positions[r.key], (geo.cx, geo.cy)) <= cut * 0.95 + 0.01
@@ -286,11 +286,11 @@ def test_stars_on_an_arm_stay_between_the_core_and_the_arms_cut():
 def crowd_of_loose_stars(count=30):
     day = date(2020, 1, 1)
     loose = tuple(repo(f"loose-{i:02d}", day + timedelta(days=i)) for i in range(count))
-    return GalaxyModel(arms=(Arm(None, ()), Arm(None, ())), loose=loose, labels=frozenset(),
+    return InnateModel(arms=(Arm(None, ()), Arm(None, ())), loose=loose, labels=frozenset(),
                        order=tuple(r.key for r in loose))
 
 
-@pytest.mark.parametrize("seed", ["ada", "babbage", "galaxy-dev"])
+@pytest.mark.parametrize("seed", ["ada", "babbage", "innate-dev"])
 def test_loose_stars_keep_their_distance_from_every_other_star(seed):
     model = crowd_of_loose_stars()
     spots = list(place_stars(model, Geometry(False, 2), seed).values())
@@ -299,7 +299,7 @@ def test_loose_stars_keep_their_distance_from_every_other_star(seed):
     assert closest >= 14          # thirty stars in the band: without retries some pair always ends up closer
 
 
-def test_a_loose_star_stays_where_it_is_when_the_galaxy_around_it_changes():
+def test_a_loose_star_stays_where_it_is_when_the_innate_around_it_changes():
     """Its place comes from its own name, not from how many random numbers were drawn before it."""
     few, many = crowd_of_loose_stars(3), crowd_of_loose_stars(9)
     geo = Geometry(False, 2)
@@ -317,7 +317,7 @@ def test_thinning_the_dust_does_not_move_a_single_star():
     model = demo_model()
 
     def star_spots(keep):
-        svg = galaxy._compose(model, PROFILE, SKY, False, False, "galaxy-dev", keep)
+        svg = innate._compose(model, PROFILE, SKY, False, False, "innate-dev", keep)
         return re.findall(r'<g transform="translate\(([\d.]+ [\d.]+)\)"><g><circle', svg)
 
     assert len(star_spots(1.0)) == 15 and star_spots(1.0) == star_spots(0.4)
@@ -326,7 +326,7 @@ def test_thinning_the_dust_does_not_move_a_single_star():
 def test_forty_repositories_on_one_arm_are_all_drawn_inside_its_cut():
     day = date(2020, 1, 1)
     arm = Arm("Backend", tuple(repo(f"r{i:02d}", day + timedelta(days=30 * i)) for i in range(40)))
-    model = GalaxyModel(arms=(arm,), loose=(), labels=frozenset(), order=tuple(r.key for r in arm.repos))
+    model = InnateModel(arms=(arm,), loose=(), labels=frozenset(), order=tuple(r.key for r in arm.repos))
     geo = Geometry(False, 1)
     positions = place_stars(model, geo, "x")
     assert len(positions) == 40
@@ -334,8 +334,8 @@ def test_forty_repositories_on_one_arm_are_all_drawn_inside_its_cut():
     assert all(0 <= x <= geo.width and 0 <= y <= geo.height for x, y in positions.values())
 
 
-def test_empty_galaxy_has_no_stars():
-    model = GalaxyModel(arms=(Arm(None, ()), Arm(None, ())), loose=(), labels=frozenset(), order=())
+def test_empty_innate_has_no_stars():
+    model = InnateModel(arms=(Arm(None, ()), Arm(None, ())), loose=(), labels=frozenset(), order=())
     assert place_stars(model, Geometry(False, 2), "x") == {}
 
 
@@ -348,7 +348,7 @@ def test_same_seed_same_sky():
 
 # ── labels and arm names ─────────────────────────────────────────────────────
 
-from generator.plates.galaxy import arm_name_paths, place_labels
+from generator.plates.innate import arm_name_paths, place_labels
 from generator.typeset import measure
 
 
@@ -368,8 +368,8 @@ def test_label_goes_to_the_right_of_its_star_when_nothing_is_in_the_way():
 
 
 def test_label_near_the_right_edge_goes_to_the_left():
-    geo, placed = labels_for({"galaxy-profile": (830, 200)}, {"galaxy-profile": 480})
-    x, _baseline, anchor, box = placed["galaxy-profile"]
+    geo, placed = labels_for({"innate-profile": (830, 200)}, {"innate-profile": 480})
+    x, _baseline, anchor, box = placed["innate-profile"]
     assert anchor == "end" and x < 830
     assert box[0] >= 0 and box[0] + box[2] <= geo.width
 
@@ -393,7 +393,7 @@ def test_labels_do_not_overlap_each_other():
 def test_every_label_box_stays_inside_the_frame(mobile):
     model = demo_model()
     geo = Geometry(mobile, len(model.arms))
-    positions = place_stars(model, geo, "galaxy-dev")
+    positions = place_stars(model, geo, "innate-dev")
     stars = {r.key: r.stars for arm in model.arms for r in arm.repos}
     stars.update({r.key: r.stars for r in model.loose})
     placed = place_labels(sorted(model.labels), positions, stars, geo)
@@ -420,7 +420,7 @@ def test_each_named_arm_gets_a_path_for_its_name_and_unnamed_arms_get_none():
     geo = Geometry(False, len(model.arms))
     paths = arm_name_paths(model, geo)
     assert [name for name, _points in paths] == ["Frontend", "Backend", "DevOps"]
-    unnamed = GalaxyModel(arms=(Arm(None, ()), Arm(None, ())), loose=(), labels=frozenset(), order=())
+    unnamed = InnateModel(arms=(Arm(None, ()), Arm(None, ())), loose=(), labels=frozenset(), order=())
     assert arm_name_paths(unnamed, Geometry(False, 2)) == []
 
 
@@ -446,11 +446,11 @@ from tests.svgread import text_runs, texts
 
 PROFILE = {"name": "Nyx Orion", "tagline": "Full Stack Developer & Open Source Explorer",
            "philosophy": '"The best code is the code that empowers others."'}
-EMPTY = GalaxyModel(arms=(Arm(None, ()), Arm(None, ())), loose=(), labels=frozenset(), order=())
+EMPTY = InnateModel(arms=(Arm(None, ()), Arm(None, ())), loose=(), labels=frozenset(), order=())
 
 
-def plate(model=None, profile=PROFILE, mobile=False, motion=True, seed="galaxy-dev", theme=SKY):
-    return galaxy.render(model or demo_model(), profile, theme, mobile=mobile, motion=motion, seed=seed)
+def plate(model=None, profile=PROFILE, mobile=False, motion=True, seed="innate-dev", theme=SKY):
+    return innate.render(model or demo_model(), profile, theme, mobile=mobile, motion=motion, seed=seed)
 
 
 def star_count(svg):
@@ -494,7 +494,7 @@ def test_identity_is_never_animated():
     assert all("class" not in attributes and "style" not in attributes for attributes in lines)
 
 
-def test_a_long_name_shrinks_to_fit_beside_the_galaxy_and_is_cut_if_it_must():
+def test_a_long_name_shrinks_to_fit_beside_the_innate_and_is_cut_if_it_must():
     long = dict(PROFILE, name="Maximiliana Wolfeschlegelsteinhausenbergerdorff the Third of Somewhere")
     run = next(r for r in text_runs(plate(profile=long)) if r["text"].startswith("Maximiliana"))
     assert run["size"] < 48 and run["x"] + run["width"] <= 630 - 196 - 10
@@ -519,20 +519,20 @@ def test_entrance_actors_are_the_only_motion_only_elements_and_vanish_without_mo
     assert "leave" not in still and moving.count("h.01") > still.count("h.01")
 
 
-def test_empty_profile_is_a_galaxy_of_dust_with_no_star_and_no_label():
+def test_empty_profile_is_a_innate_of_dust_with_no_star_and_no_label():
     svg = plate(model=EMPTY)
     ET.fromstring(svg)
     assert star_count(svg) == 0 and 'filter="url(#lb)"' not in svg
     assert "No public repositories yet" in svg
 
 
-def test_description_tells_what_the_galaxy_holds():
+def test_description_tells_what_the_innate_holds():
     svg = plate()
-    assert ">Galaxy of Nyx Orion</title>" in svg
+    assert ">Profile of Nyx Orion</title>" in svg
     assert "15 repositories" in svg and "Frontend 5" in svg and "nebula-ui" in svg
 
 
-def test_same_profile_same_galaxy_and_another_login_another_galaxy():
+def test_same_profile_same_innate_and_another_login_another_innate():
     assert plate() == plate()
     assert plate(seed="ada") != plate(seed="babbage")
 
@@ -545,14 +545,14 @@ def big_model(stars=48, arms=6):
                   languages={"Python": 1}, topics=(), is_fork=False) for i in range(stars)]
     per = stars // arms
     built = tuple(Arm(f"Area {a}", tuple(repos[a * per:(a + 1) * per])) for a in range(arms))
-    return GalaxyModel(arms=built, loose=(), labels=frozenset(r.key for r in repos[-4:]),
+    return InnateModel(arms=built, loose=(), labels=frozenset(r.key for r in repos[-4:]),
                        order=tuple(r.key for r in repos), today=date(2026, 9, 30))
 
 
 @pytest.mark.parametrize("arms", [3, 6, 12])
 @pytest.mark.parametrize("mobile", [False, True])
 @pytest.mark.parametrize("theme", [SKY, get_theme("cyanotype", "light")], ids=["deep-sky", "cyanotype-light"])
-def test_a_crowded_galaxy_still_respects_the_contract(mobile, arms, theme):
+def test_a_crowded_innate_still_respects_the_contract(mobile, arms, theme):
     long = {"name": "Maximiliana Wolfeschlegelsteinhausen", "tagline": "Staff Engineer, Platform & Developer Experience",
             "philosophy": "Every slot is taken, every arm is full, and the page still has to hold sixty frames."}
     svg = plate(model=big_model(arms=arms), profile=long, mobile=mobile, theme=theme)
@@ -566,14 +566,14 @@ def test_a_crowded_galaxy_still_respects_the_contract(mobile, arms, theme):
 
 
 def wordy_model():
-    """The crowded galaxy again, with names that use as many different letters as they can."""
+    """The crowded innate again, with names that use as many different letters as they can."""
     base = big_model(arms=6)
     areas = ("Quartz & Jam", "Vex-Blowfish", "Czech Dwarf", "Glyph/Myth", "Sphinx: Judo", "Waltz (BKQ)")
     names = {"repo-47": "JACKDAWS_love.my", "repo-46": "big-SPHINX-of-qtz", "repo-45": "Zephyr.Vow-Quick", "repo-44": "0123456789-xyz"}
     arms = tuple(Arm(area, tuple(replace(r, name=names.get(r.name, r.name)) for r in arm.repos))
                  for area, arm in zip(areas, base.arms))
     renamed_repos = [r for arm in arms for r in arm.repos]
-    return GalaxyModel(arms=arms, loose=(), labels=frozenset(r.key for r in renamed_repos if r.name in names.values()),
+    return InnateModel(arms=arms, loose=(), labels=frozenset(r.key for r in renamed_repos if r.name in names.values()),
                        order=tuple(r.key for r in sorted(renamed_repos, key=lambda r: r.created)), today=base.today)
 
 
@@ -603,14 +603,14 @@ def test_a_stars_state_is_judged_against_the_day_of_the_snapshot():
                primary_language="Python", languages={"Python": 1}, topics=(), is_fork=False)
 
     def model_on(today):
-        return GalaxyModel(arms=(Arm("Backend", (one,)),), loose=(), labels=frozenset(), order=("ada/solo",), today=today)
+        return InnateModel(arms=(Arm("Backend", (one,)),), loose=(), labels=frozenset(), order=("ada/solo",), today=today)
 
     assert "url(#hn)" in plate(model=model_on(pushed + timedelta(days=5)))
     assert "url(#hn)" not in plate(model=model_on(pushed + timedelta(days=60)))
     assert "url(#hy)" in plate(model=model_on(pushed + timedelta(days=60)))
 
 
-def test_the_galaxy_model_carries_the_snapshots_day():
+def test_the_innate_model_carries_the_snapshots_day():
     assert demo_model().today == date(2026, 9, 30)
 
 
@@ -682,7 +682,7 @@ def test_an_arm_name_of_ordinary_length_is_whole():
 
 
 @pytest.mark.parametrize("name", ["\U0001F3A8 Frontend", "Học máy", "Ελληνικά", "データ基盤"])
-def test_an_arm_name_outside_the_font_does_not_paint_over_the_galaxy(name):
+def test_an_arm_name_outside_the_font_does_not_paint_over_the_innate(name):
     for mobile in (False, True):
         svg = plate(model=renamed(big_model(arms=3), name), mobile=mobile)
         rules.text_strokes_are_thin(svg)
@@ -694,7 +694,7 @@ def test_a_featured_upstream_and_the_users_own_repository_of_the_same_name_are_t
     own = Repo(name="linux", owner="ada", stars=0, created=date(2020, 1, 1), pushed=date(2022, 1, 1), description="",
                primary_language="C", languages={"C": 1}, topics=(), is_fork=False)
     upstream = replace(own, owner="torvalds", stars=150000, created=date(2011, 1, 1), pushed=date(2026, 9, 29))
-    model = GalaxyModel(arms=(Arm("Systems", (upstream, own)),), loose=(), labels=frozenset({"torvalds/linux"}),
+    model = InnateModel(arms=(Arm("Systems", (upstream, own)),), loose=(), labels=frozenset({"torvalds/linux"}),
                         order=("torvalds/linux", "ada/linux"), today=date(2026, 9, 30))
     svg = plate(model=model)
     spots = re.findall(r'<g transform="translate\(([\d.]+ [\d.]+)\)"><g[^>]*><circle', svg)
@@ -732,7 +732,7 @@ def test_stars_ignite_in_the_order_their_repositories_were_created():
     model = demo_model()
     svg = plate(model=model)
     geo = Geometry(False, len(model.arms))
-    positions = place_stars(model, geo, "galaxy-dev")
+    positions = place_stars(model, geo, "innate-dev")
     seen = entrance(svg)
     assert [spot for spot, _delay in seen] == [f"{num(positions[key][0])} {num(positions[key][1])}" for key in model.order]
     delays = [delay for _spot, delay in seen]
@@ -743,7 +743,7 @@ def test_stars_ignite_in_the_order_their_repositories_were_created():
 def test_a_stars_name_appears_a_moment_after_the_star():
     model = demo_model()
     svg = plate(model=model)
-    positions = place_stars(model, Geometry(False, len(model.arms)), "galaxy-dev")
+    positions = place_stars(model, Geometry(False, len(model.arms)), "innate-dev")
     ignites = dict(entrance(svg))
     names = re.findall(r'<g class="soft" style="animation-delay:([\d.]+)s"><rect [^>]*filter="url\(#lb\)"/>'
                        r'<g transform="translate\(([-\d.]+) ([-\d.]+)\)', svg)
@@ -754,7 +754,7 @@ def test_a_stars_name_appears_a_moment_after_the_star():
         assert float(delay) == pytest.approx(ignites[f"{num(x)} {num(y)}"] + 0.35, abs=0.011)
 
 
-def test_the_core_ignites_before_the_galaxy_arrives():
+def test_the_core_ignites_before_the_innate_arrives():
     svg = plate()
     assert re.search(r'<circle class="ignite" r="98" fill="url\(#cg\)"/>', svg)
     css = re.search(r"<style>(.*?)</style>", svg).group(1)

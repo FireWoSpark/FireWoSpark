@@ -1,4 +1,4 @@
-# Galaxy Profile README Configuration
+# GitHub Profile README Configuration
 # Copy this file to config.yml and customize it to make it your own!
 #
 # Usage:
@@ -10,9 +10,9 @@
 #   python -m generator.main --demo
 
 # Your GitHub username (required)
-username: galaxy-dev
+username: innate-dev
 
-# Profile information displayed in the galaxy header
+# Profile information displayed in the header
 profile:
   name: "Nyx Orion"
   tagline: "Full Stack Developer & Open Source Explorer"
@@ -29,10 +29,10 @@ social:
   linkedin: "nyxorion"
   website: "https://nyxorion.dev"
 
-# Galaxy arms represent your core focus areas
+# Focus areas represent your core work
 # Each arm spirals out from the center with its own color and tech items
 # Available colors: "synapse_cyan", "dendrite_violet", "axon_amber"
-galaxy_arms:
+innate_vars:
   - name: "Frontend"
     color: "dendrite_violet"
     items:
@@ -55,13 +55,13 @@ galaxy_arms:
 # Featured projects shown as constellation stars
 # Each project needs:
 #   repo: "owner/repo-name"   — GitHub repository path
-#   arm: 0-2                  — Which galaxy arm to associate with (index)
+#   arm: 0-2                  — Which focus-area arm to associate with (index)
 #   description: "..."        — Short description shown on the card
 projects:
-  - repo: "galaxy-dev/nebula-ui"
+  - repo: "innate-dev/nebula-ui"
     arm: 0
     description: "A component library with cosmic design tokens and dark-first theming."
-  - repo: "galaxy-dev/stargate-api"
+  - repo: "innate-dev/stargate-api"
     arm: 1
     description: "High-performance API gateway with built-in observability and caching."
 

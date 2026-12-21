@@ -2,11 +2,11 @@
 
 Date: 2026-12-20
 Account: [FireWoSpark](https://github.com/FireWoSpark) (display name: innate)
-Reference: [vinimlo/galaxy-profile](https://github.com/vinimlo/galaxy-profile)
+Reference: an existing GitHub profile generator used as the visual base
 
 ## Goal
 
-Build a galaxy-profile style GitHub profile README, then keep it updated automatically for:
+Build a GitHub profile README in the style of the reference generator, then keep it updated automatically for:
 
 - commits
 - releases
@@ -31,11 +31,11 @@ Build a galaxy-profile style GitHub profile README, then keep it updated automat
 
 `innate-motion` REST `open_issues_count` is 4 because GitHub counts pull requests as issues. Those four items are Dependabot PRs, not user-authored PRs.
 
-## What galaxy-profile already automates
+## What the reference generator already automates
 
-galaxy-profile is a Python generator. It reads public repositories and the contribution calendar, then writes SVG cards:
+The reference generator is a Python tool. It reads public repositories and the contribution calendar, then writes SVG cards:
 
-- galaxy header: one star per public repo, brightness from stars, recency from last push
+- header: one star per public repo, brightness from stars, recency from last push
 - contribution light curve
 - language spectrum
 - featured projects
@@ -52,7 +52,7 @@ License: GPL-3.0. Using it as the visual base means the profile repo that vendor
 
 ### Coverage gap
 
-| Requested signal | galaxy-profile today | Needed addition |
+| Requested signal | reference generator today | Needed addition |
 | --- | --- | --- |
 | Commits | Year contribution count and weekly curve. Last-push recency on each star | Recent commit list: repo, SHA, message, date |
 | Releases | Not shown | Latest published releases across owned repos. Skip drafts and prereleases |
@@ -95,7 +95,7 @@ Use one profile repo: `FireWoSpark/FireWoSpark`.
 
 One workflow, `update-profile.yml`:
 
-1. Generate galaxy SVGs from live GitHub data
+1. Generate profile SVGs from live GitHub data
 2. Rewrite README marker sections for commits, releases, PRs, repo status, writing, and website
 3. Commit only when files changed
 
@@ -118,9 +118,9 @@ Keep `[skip ci]` on bot commits. Public scheduled workflows disable after 60 day
 
 ## README layout
 
-Keep galaxy images at the top, then live Markdown sections:
+Keep profile images at the top, then live Markdown sections:
 
-1. Galaxy SVGs (`<picture>` for dark/light/mobile)
+1. Profile SVGs (`<picture>` for dark/light/mobile)
 2. Short intro from the current profile README
 3. Repo status table
 4. Recent commits
@@ -136,13 +136,13 @@ Marker comments keep hand-written intro text safe. The updater rewrites only the
 1. `FireWoSpark/FireWoSpark` is empty and needs the first commit.
 2. No personal website URL is published on the GitHub profile.
 3. No writing RSS/Atom feed exists yet.
-4. galaxy-profile's default Action still runs `--demo`. A real profile must run `profile generate` or `readme generate` with `username: FireWoSpark`.
+4. The reference generator's default Action still runs `--demo`. A real profile must run `profile generate` or `readme generate` with `username: FireWoSpark`.
 
 Until a site and feed exist, the writing and website sections can render a short "not published yet" line and start filling automatically once `config.yml` gets the URLs.
 
 ## Suggested build order
 
-1. Initialize `FireWoSpark/FireWoSpark` from galaxy-profile, with real `config.yml` for this account.
+1. Initialize `FireWoSpark/FireWoSpark` from the reference generator, with real `config.yml` for this account.
 2. Add a GraphQL updater for commits, releases, PRs, and repo status.
 3. Add writing/website marker sections, wired to config URLs.
 4. Add the combined Action, then notify workflows on the other repos.
@@ -150,8 +150,6 @@ Until a site and feed exist, the writing and website sections can render a short
 
 ## Sources
 
-- https://github.com/vinimlo/galaxy-profile
-- https://github.com/vinimlo/galaxy-profile/blob/main/.github/workflows/generate-profile.yml
 - https://docs.github.com/en/graphql/reference/users
 - https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#schedule
 - https://github.com/gautamkrishnar/blog-post-workflow

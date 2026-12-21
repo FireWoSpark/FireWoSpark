@@ -1,4 +1,4 @@
-# Galaxy Profile README Configuration
+# GitHub Profile README Configuration
 # Copy this file to config.yml and customize it to make it your own!
 #
 # Usage:
@@ -12,9 +12,9 @@
 #   profile generate --demo
 
 # Your GitHub username (required)
-username: galaxy-dev
+username: innate-dev
 
-# Profile information. name, tagline and philosophy are drawn in the galaxy header;
+# Profile information. name, tagline and philosophy are drawn in the header;
 # company, location and bio are not drawn: keep them here for your own reference.
 profile:
   name: "Nyx Orion"
@@ -26,14 +26,14 @@ profile:
     Passionate about distributed systems, developer experience, and the open-source ecosystem.
   philosophy: '"The best code is the code that empowers others."'
 
-# Social links. Not drawn in the images: write them in your README (see README.profile.md)
+# Social links. Not drawn in the images: write them in your README (see docs/README.profile.md)
 social:
   email: "nyx@stellarlabs.dev"
   linkedin: "nyxorion"
   website: "https://nyxorion.dev"
 
-# innate_vars are your focus areas. The old key galaxy_arms is still accepted.
-# A focus area becomes an arm of the galaxy when at least one of your public
+# innate_vars are your focus areas.
+# A focus area becomes an arm of the header when at least one of your public
 # repositories belongs to it, and the arm grows with the number of repositories.
 # A repository belongs to the area whose `items` make up the largest share of
 # its code (15% or more). Items that are not languages (React, AWS...) are
@@ -57,7 +57,7 @@ innate_vars:
       - "GitHub Actions"
       - "AWS"
 
-# Featured projects, shown in their own image and named in the galaxy.
+# Featured projects, shown in their own image and named in the header.
 # Leave this list empty: `profile generate` fills it from the account's public
 # repositories. Add an entry only to override a description or arm, or to
 # feature another owner's repository.
@@ -65,11 +65,11 @@ innate_vars:
 #   repo: "owner/repo-name"   — GitHub repository path (another owner's is fine)
 #   description: "..."        — Short description; defaults to the repository's own
 # and may have:
-#   arm: 0                    — Pin it to a galaxy arm by index (0 is the first)
+#   arm: 0                    — Pin it to a focus-area arm by index (0 is the first)
 projects:
-  - repo: "galaxy-dev/nebula-ui"
+  - repo: "innate-dev/nebula-ui"
     description: "A component library with cosmic design tokens and dark-first theming."
-  - repo: "galaxy-dev/stargate-api"
+  - repo: "innate-dev/stargate-api"
     description: "High-performance API gateway with built-in observability and caching."
 
 # Theme: one palette for GitHub's dark theme and one for its light theme.

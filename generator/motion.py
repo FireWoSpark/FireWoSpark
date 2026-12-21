@@ -38,7 +38,7 @@ CATALOG = {
     # a line drawing itself; the path needs pathLength="1"
     "ldraw": ".ldraw{stroke-dasharray:1;animation:ldraw 2s cubic-bezier(.5,0,.2,1) both}"
              "@keyframes ldraw{from{stroke-dashoffset:1}}",
-    # the dense core of the galaxy turning slowly
+    # the dense core of the header turning slowly
     "swirl": ".swirl{animation:swirl 60s linear infinite}@keyframes swirl{to{transform:rotate(360deg)}}",
     # a light running along a path once per cycle, idle for the rest of it
     "comet": ".comet{animation:comet var(--cy) linear var(--st) infinite}"

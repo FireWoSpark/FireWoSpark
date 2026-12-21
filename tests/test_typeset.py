@@ -38,7 +38,7 @@ def test_width_is_advances_plus_kerning_scaled_by_size():
 
 
 def test_width_scales_linearly_with_size():
-    assert measure("galaxy-profile", 27) == pytest.approx(2 * measure("galaxy-profile", 13.5))
+    assert measure("innate-profile", 27) == pytest.approx(2 * measure("innate-profile", 13.5))
 
 
 def test_styles_measure_differently():
@@ -64,8 +64,8 @@ def test_line_starts_at_x_by_default():
 
 
 def test_end_anchor_finishes_at_x():
-    x, _y, _s = group_origin(Typesetter().line(300, 20, "galaxy-profile", 13.5, "#fff", anchor="end"))
-    assert x + measure("galaxy-profile", 13.5) == pytest.approx(300, abs=0.06)
+    x, _y, _s = group_origin(Typesetter().line(300, 20, "innate-profile", 13.5, "#fff", anchor="end"))
+    assert x + measure("innate-profile", 13.5) == pytest.approx(300, abs=0.06)
 
 
 def test_middle_anchor_is_centred_on_x():

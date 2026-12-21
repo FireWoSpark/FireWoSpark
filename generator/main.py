@@ -1,4 +1,4 @@
-"""Entry point for the Galaxy Profile README generator."""
+"""Entry point for the GitHub profile README generator."""
 
 from __future__ import annotations
 
@@ -61,6 +61,8 @@ def run(config_path, out_dir, demo: bool, token: str, today: date, http=requests
         written.append(path)
     if not demo and sync_projects(Path(config_path), config["projects"]):
         logger.info("config.yml projects now follow the live repositories.")
+    for stale in out_dir.glob("stats-card*.svg"):
+        stale.unlink()
     return written
 
 
@@ -100,6 +102,44 @@ def generate(args) -> None:
     logger.info("Done: %d SVGs written to %s.", len(written), ROOT / OUTPUT)
 
 
+def generate_contrib3d(args) -> None:
+    """The `contrib3d` command: write only the 3D contribution plate."""
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
+    )
+    demo = getattr(args, "demo", False)
+    config_path = ROOT / ("config.example.yml" if demo else "config.yml")
+    if not config_path.exists():
+        logger.error("config.yml not found. Copy config.example.yml to config.yml and edit it.")
+        sys.exit(1)
+    try:
+        with open(config_path, encoding="utf-8") as handle:
+            config = validate_config(yaml.safe_load(handle))
+        if demo:
+            snap = data.load_demo()
+        else:
+            snap = data.fetch(config["username"], os.environ.get("GITHUB_TOKEN", ""), [],
+                              datetime.now(timezone.utc).date())
+        files = {name: svg for name, svg in build.render_all(config, snap).items() if name.startswith("contrib-3d")}
+        out_dir = ROOT / OUTPUT
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for name, svg in files.items():
+            (out_dir / name).write_text(svg, encoding="utf-8")
+    except ConfigError as error:
+        logger.error("Invalid config: %s", error)
+        sys.exit(1)
+    except (data.DataError, requests.exceptions.RequestException) as error:
+        logger.error("Could not read the profile from GitHub: %s. The existing images were left as they were.", error)
+        sys.exit(1)
+    if not demo:
+        changed = sync_readmes(ROOT, config["themes"]["default"])
+        if changed:
+            logger.info("README pictures now fall back to the %s theme.", config["themes"]["default"])
+    logger.info("Done: %d 3D contribution SVGs written to %s.", len(files), ROOT / OUTPUT)
+
+
 def main(argv=None) -> None:
     invoked = Path(sys.argv[0]).name
     prog = invoked if invoked in ("profile", "readme") else "profile"
@@ -119,7 +159,15 @@ def main(argv=None) -> None:
         help="Generate SVGs with demo data (no API calls, uses config.example.yml)",
     )
 
-    subparsers.add_parser("preview", help="Write one galaxy header per palette to assets/theme-previews")
+    subparsers.add_parser("preview", help="Write one header image per palette to assets/theme-previews")
+
+    contrib_parser = subparsers.add_parser("contrib3d", help="Generate only the 3D contribution profile SVGs")
+    contrib_parser.add_argument(
+        "--demo",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="Generate the 3D contribution SVGs with demo data",
+    )
 
     # Top-level --demo for backward compatibility (python -m generator --demo)
     parser.add_argument(
@@ -136,6 +184,8 @@ def main(argv=None) -> None:
     elif args.command == "preview":
         from generator.preview import run_preview
         run_preview()
+    elif args.command == "contrib3d":
+        generate_contrib3d(args)
     else:
         # Default behavior: generate (supports both `generate --demo` and `--demo`)
         generate(args)

@@ -1,4 +1,4 @@
-"""Shared fixtures for galaxy-profile tests."""
+"""Shared fixtures for profile generator tests."""
 
 import copy
 
@@ -10,7 +10,7 @@ import pytest
 def sample_config():
     """A valid config in the shape version 1 documented: three arms with colours, the nine theme colours."""
     return {
-        "username": "galaxy-dev",
+        "username": "innate-dev",
         "profile": {
             "name": "Nyx Orion",
             "tagline": "Full Stack Developer & Open Source Explorer",
@@ -24,14 +24,14 @@ def sample_config():
             "linkedin": "nyxorion",
             "website": "https://nyxorion.dev",
         },
-        "galaxy_arms": [
+        "innate_vars": [
             {"name": "Frontend", "color": "dendrite_violet", "items": ["TypeScript", "React", "CSS"]},
             {"name": "Backend", "color": "synapse_cyan", "items": ["Python", "Node.js", "PostgreSQL"]},
             {"name": "DevOps", "color": "axon_amber", "items": ["Docker", "GitHub Actions", "AWS"]},
         ],
         "projects": [
-            {"repo": "galaxy-dev/nebula-ui", "arm": 0, "description": "A component library."},
-            {"repo": "galaxy-dev/stargate-api", "arm": 1, "description": "High-performance API gateway."},
+            {"repo": "innate-dev/nebula-ui", "arm": 0, "description": "A component library."},
+            {"repo": "innate-dev/stargate-api", "arm": 1, "description": "High-performance API gateway."},
         ],
         "theme": {
             "void": "#080c14",

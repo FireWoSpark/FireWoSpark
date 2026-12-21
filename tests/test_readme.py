@@ -21,8 +21,8 @@ def pictures(markdown):
     """[(sources as (media, file), the file of the fallback <img>)] for every <picture> block."""
     found = []
     for block in PICTURE.findall(markdown):
-        sources = re.findall(r'<source media="([^"]+)" srcset="\./assets/generated/([^"]+)"', block)
-        fallback = re.search(r'<img src="\./assets/generated/([^"]+)"', block)
+        sources = re.findall(r'<source media="([^"]+)" srcset="(?:\./|\.\./)assets/generated/([^"]+)"', block)
+        fallback = re.search(r'<img src="(?:\./|\.\./)assets/generated/([^"]+)"', block)
         found.append((sources, fallback.group(1) if fallback else None))
     return found
 
@@ -77,34 +77,47 @@ def test_the_example_config_draws_exactly_what_the_version_one_example_drew():
         build.render_all(validate_config(old), load_demo())
 
 
-# ── README.profile.md ────────────────────────────────────────────────────────
+# ── docs/README.profile.md ───────────────────────────────────────────────────
+
+PROFILE = ROOT / "docs" / "README.profile.md"
+
 
 def test_the_profile_readme_has_one_picture_per_plate_in_the_order_of_the_build():
-    blocks = pictures((ROOT / "README.profile.md").read_text(encoding="utf-8"))
+    blocks = pictures(PROFILE.read_text(encoding="utf-8"))
     assert [fallback for _sources, fallback in blocks] == [
         expected_picture(stem)[1] for stem in build.RENDERERS
     ]
 
 
 def test_each_picture_offers_the_other_scheme_before_the_default():
-    for sources, fallback in pictures((ROOT / "README.profile.md").read_text(encoding="utf-8")):
+    for sources, fallback in pictures(PROFILE.read_text(encoding="utf-8")):
         stem = fallback.replace("-light.svg", "").replace(".svg", "")
         assert (sources, fallback) == expected_picture(stem)
 
 
 def test_every_image_the_profile_readme_points_at_is_one_the_generator_writes():
-    text = (ROOT / "README.profile.md").read_text(encoding="utf-8")
-    named = set(re.findall(r"\./assets/generated/([\w.-]+\.svg)", text))
+    text = PROFILE.read_text(encoding="utf-8")
+    named = set(re.findall(r"\.\./assets/generated/([\w.-]+\.svg)", text))
     assert named == FILES
 
 
 def test_every_picture_describes_its_plate_for_who_cannot_see_it():
-    text = (ROOT / "README.profile.md").read_text(encoding="utf-8")
-    alts = re.findall(r'<img src="\./assets/generated/[^"]+" width="850" alt="([^"]+)"', text)
+    text = PROFILE.read_text(encoding="utf-8")
+    alts = re.findall(r'<img src="\.\./assets/generated/[^"]+" width="850" alt="([^"]+)"', text)
     assert len(alts) == 4 and len(set(alts)) == 4 and all(len(alt) > 12 for alt in alts)
 
 
 # ── README.md and what ships with it ─────────────────────────────────────────
+
+def test_the_github_profile_readme_keeps_the_generated_pictures():
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    blocks = pictures(text)
+    assert [fallback for _sources, fallback in blocks] == [
+        expected_picture(stem)[1] for stem in build.RENDERERS
+    ]
+    assert "assets/generated/" in text
+    assert "uv sync" not in text
+
 
 def test_the_project_readme_previews_every_plate_with_the_same_picture_blocks():
     if "## Architecture" not in (ROOT / "README.md").read_text(encoding="utf-8"):
@@ -118,10 +131,14 @@ def test_the_project_readme_previews_every_plate_with_the_same_picture_blocks():
 
 
 def test_every_file_the_readmes_point_at_exists_in_the_repository():
-    for readme in ("README.md", "README.profile.md"):
-        text = (ROOT / readme).read_text(encoding="utf-8")
-        for path in set(re.findall(r'(?:src|srcset)="\./([^"]+)"', text)) | set(re.findall(r"\]\(([\w./-]+\.\w+)\)", text)):
-            assert (ROOT / path).exists(), f"{readme} points at {path}"
+    for readme in ("README.md", "docs/README.md", "docs/README.profile.md", "docs/USE_CASE.md"):
+        path = ROOT / readme
+        text = path.read_text(encoding="utf-8")
+        assets = set(re.findall(r'(?:src|srcset)="([^"]+)"', text))
+        links = set(re.findall(r"\]\(([^)]+)\)", text))
+        for target in assets | {link for link in links if not link.startswith("http")}:
+            resolved = (path.parent / target).resolve()
+            assert resolved.exists(), f"{readme} points at {target}"
 
 
 def test_the_preview_images_are_what_the_demo_mode_draws_today():
@@ -160,9 +177,9 @@ def test_the_version_is_two():
 
 
 def test_the_readme_describes_the_modules_that_exist():
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    text = (ROOT / "docs" / "README.md").read_text(encoding="utf-8")
     if "## Architecture" not in text:
-        pytest.skip("README.md is a profile README here, not the project's")
+        pytest.skip("docs/README.md is a profile guide here, not the upstream project README")
     tree = text[text.index("## Architecture"):]
     for module in re.findall(r"[├└]── (\w+\.py)", tree):
         assert list((ROOT / "generator").rglob(module)), f"README lists {module}, which is not there"

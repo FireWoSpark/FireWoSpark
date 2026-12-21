@@ -18,7 +18,7 @@ from generator import build                                   # noqa: E402
 from generator.config import validate_config                  # noqa: E402
 from generator.data import load_demo                          # noqa: E402
 
-BUDGETS = {"galaxy-header": 110_000, "stats-card": 48_000, "tech-stack": 48_000,
+BUDGETS = {"innate-header": 110_000, "contrib-3d": 400_000, "tech-stack": 48_000,
            "projects-constellation": 48_000}
 
 

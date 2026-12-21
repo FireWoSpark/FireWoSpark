@@ -25,8 +25,8 @@ DEMO_FILE = Path(__file__).resolve().parent / "demo_data.json"
 
 _REPO_FRAGMENT = """
 fragment repo on Repository {
-  name nameWithOwner isFork stargazerCount createdAt pushedAt description
-  primaryLanguage { name }
+  name nameWithOwner isFork forkCount stargazerCount createdAt pushedAt description
+  primaryLanguage { name color }
   languages(first: 12, orderBy: {field: SIZE, direction: DESC}) { totalSize edges { size node { name } } }
   repositoryTopics(first: 12) { nodes { topic { name } } }
 }"""
@@ -51,6 +51,7 @@ class Repo:
     languages: dict            # language name -> bytes
     topics: tuple
     is_fork: bool
+    forks: int = 0
 
     @property
     def key(self) -> str:
@@ -66,10 +67,76 @@ class Snapshot:
     total_contributions: Optional[int]
     counters: dict             # stars, prs, issues, repos
     today: date
+    days: Optional[tuple] = None          # ((day, count, level 0-4), ...) or None without a calendar
+    contrib: Optional[dict] = None        # commit, issue, pull_request, review, repository totals
+    commit_languages: tuple = ()          # ((name, color, contributions), ...)
+    forks: int = 0
+    is_halloween: bool = False
 
 
 def _day(stamp: str) -> date:
     return date.fromisoformat(stamp[:10])
+
+
+_LEVELS = {
+    "NONE": 0,
+    "FIRST_QUARTILE": 1,
+    "SECOND_QUARTILE": 2,
+    "THIRD_QUARTILE": 3,
+    "FOURTH_QUARTILE": 4,
+}
+_OTHER_COLOR = "#444444"
+
+
+def _level(day: dict, nonzero: list) -> int:
+    """GitHub's contribution quartile, or a stand-in computed from the day's count."""
+    named = day.get("contributionLevel")
+    if named in _LEVELS:
+        return _LEVELS[named]
+    count = int(day.get("contributionCount") or 0)
+    if count <= 0:
+        return 0
+    if not nonzero:
+        return 1
+    ranked = sorted(nonzero)
+    cuts = [ranked[max(0, int(len(ranked) * q) - 1)] for q in (0.25, 0.5, 0.75)]
+    if count <= cuts[0]:
+        return 1
+    if count <= cuts[1]:
+        return 2
+    if count <= cuts[2]:
+        return 3
+    return 4
+
+
+def _days_from_calendar(calendar: dict) -> tuple:
+    raw = [day for week in calendar.get("weeks") or [] for day in week.get("contributionDays") or []]
+    nonzero = [int(day.get("contributionCount") or 0) for day in raw if int(day.get("contributionCount") or 0) > 0]
+    return tuple((_day(day["date"]), int(day.get("contributionCount") or 0), _level(day, nonzero)) for day in raw)
+
+
+def _commit_languages(collection: dict) -> tuple:
+    totals = {}
+    for row in collection.get("commitContributionsByRepository") or []:
+        language = ((row.get("repository") or {}).get("primaryLanguage") or {})
+        name = language.get("name")
+        if not name:
+            continue
+        color = language.get("color") or _OTHER_COLOR
+        count = int((row.get("contributions") or {}).get("totalCount") or 0)
+        previous = totals.get(name)
+        totals[name] = (name, color, (previous[2] if previous else 0) + count)
+    return tuple(sorted(totals.values(), key=lambda item: (-item[2], item[0])))
+
+
+def _contrib_totals(collection: dict) -> dict:
+    return {
+        "commit": int(collection.get("totalCommitContributions") or 0),
+        "issue": int(collection.get("totalIssueContributions") or 0),
+        "pull_request": int(collection.get("totalPullRequestContributions") or 0),
+        "review": int(collection.get("totalPullRequestReviewContributions") or 0),
+        "repository": int(collection.get("totalRepositoryContributions") or 0),
+    }
 
 
 def _repo_from_graphql(node: dict) -> Repo:
@@ -85,6 +152,7 @@ def _repo_from_graphql(node: dict) -> Repo:
         languages={edge["node"]["name"]: edge["size"] for edge in (node.get("languages") or {}).get("edges") or []},
         topics=tuple(t["topic"]["name"] for t in (node.get("repositoryTopics") or {}).get("nodes") or []),
         is_fork=node["isFork"],
+        forks=int(node.get("forkCount") or 0),
     )
 
 
@@ -102,7 +170,19 @@ def build_query(login: str, extra_repos: list) -> tuple:
     pullRequests {{ totalCount }}
     issues {{ totalCount }}
     contributionsCollection {{
-      contributionCalendar {{ totalContributions weeks {{ contributionDays {{ date contributionCount }} }} }}
+      contributionCalendar {{
+        isHalloween totalContributions
+        weeks {{ contributionDays {{ date contributionCount contributionLevel }} }}
+      }}
+      commitContributionsByRepository(maxRepositories: 100) {{
+        contributions {{ totalCount }}
+        repository {{ primaryLanguage {{ name color }} }}
+      }}
+      totalCommitContributions
+      totalIssueContributions
+      totalPullRequestContributions
+      totalPullRequestReviewContributions
+      totalRepositoryContributions
     }}
     repositories(ownerAffiliations: OWNER, privacy: PUBLIC, first: 100,
                  orderBy: {{field: STARGAZERS, direction: DESC}}) {{
@@ -137,11 +217,30 @@ def from_graphql(payload: dict, today: date, login: Optional[str] = None) -> Sna
         if (repo.owner, repo.name) not in seen:
             seen.add((repo.owner, repo.name))
             extras.append(repo)
-    calendar = user["contributionsCollection"]["contributionCalendar"]
+    collection = user["contributionsCollection"]
+    calendar = collection["contributionCalendar"]
     weeks = tuple(
         (_day(week["contributionDays"][0]["date"]), sum(d["contributionCount"] for d in week["contributionDays"]))
         for week in calendar["weeks"] if week["contributionDays"]
     )
+    languages = _commit_languages(collection)
+    if not languages:
+        guessed = {}
+        for repo in owned:
+            if repo.is_fork or not repo.primary_language:
+                continue
+            guessed[repo.primary_language] = guessed.get(repo.primary_language, 0) + 1
+        languages = tuple((name, _OTHER_COLOR, count) for name, count in
+                          sorted(guessed.items(), key=lambda item: (-item[1], item[0])))
+    contrib = _contrib_totals(collection)
+    if not any(contrib.values()):
+        contrib = {
+            "commit": calendar["totalContributions"],
+            "issue": user["issues"]["totalCount"],
+            "pull_request": user["pullRequests"]["totalCount"],
+            "review": 0,
+            "repository": user["repositories"]["totalCount"],
+        }
     return Snapshot(
         login=user["login"],
         repos=tuple(owned + extras),
@@ -154,6 +253,11 @@ def from_graphql(payload: dict, today: date, login: Optional[str] = None) -> Sna
             "repos": user["repositories"]["totalCount"],
         },
         today=today,
+        days=_days_from_calendar(calendar),
+        contrib=contrib,
+        commit_languages=languages,
+        forks=sum(repo.forks for repo in owned),
+        is_halloween=bool(calendar.get("isHalloween")),
     )
 
 
@@ -173,6 +277,7 @@ def _repo_from_rest(r: dict, languages: dict) -> Repo:
         languages=dict(languages.get(_rest_key(r), {})),
         topics=tuple(r.get("topics") or ()),
         is_fork=bool(r.get("fork")),
+        forks=int(r.get("forks_count") or 0),
     )
 
 
@@ -197,6 +302,7 @@ def from_rest(login: str, user: dict, repos: list, languages: dict, prs: Optiona
             "repos": user.get("public_repos", len(owned)),
         },
         today=today,
+        forks=sum(repo.forks for repo in owned),
     )
 
 

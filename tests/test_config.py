@@ -8,7 +8,7 @@ from generator.config import ConfigError, validate_config
 class TestValidateConfig:
     def test_valid_config_passes(self, cfg):
         result = validate_config(cfg)
-        assert result["username"] == "galaxy-dev"
+        assert result["username"] == "innate-dev"
         assert result["profile"]["name"] == "Nyx Orion"
 
     def test_username_required(self, cfg):
@@ -26,26 +26,24 @@ class TestValidateConfig:
         with pytest.raises(ConfigError, match="profile.name"):
             validate_config(cfg)
 
-    def test_galaxy_arms_must_be_nonempty_list(self, cfg):
-        cfg["galaxy_arms"] = []
-        with pytest.raises(ConfigError, match="galaxy_arms"):
+    def test_innate_vars_must_be_nonempty_list(self, cfg):
+        cfg["innate_vars"] = []
+        with pytest.raises(ConfigError, match="innate_vars"):
             validate_config(cfg)
 
-    def test_innate_vars_is_accepted_as_the_focus_areas(self, cfg):
-        cfg["innate_vars"] = cfg.pop("galaxy_arms")
+    def test_innate_vars_are_the_focus_areas(self, cfg):
         result = validate_config(cfg)
         assert result["innate_vars"][0]["name"] == "Frontend"
-        assert result["galaxy_arms"] == result["innate_vars"]
 
-    def test_galaxy_arm_without_name(self, cfg):
-        cfg["galaxy_arms"] = [{"color": "synapse_cyan"}]
+    def test_innate_arm_without_name(self, cfg):
+        cfg["innate_vars"] = [{"color": "synapse_cyan"}]
         with pytest.raises(ConfigError, match="name is required"):
             validate_config(cfg)
 
-    def test_galaxy_arm_without_color_is_fine(self, cfg):
-        cfg["galaxy_arms"] = [{"name": "Frontend"}]
+    def test_innate_arm_without_color_is_fine(self, cfg):
+        cfg["innate_vars"] = [{"name": "Frontend"}]
         cfg["projects"] = []
-        assert validate_config(cfg)["galaxy_arms"][0]["name"] == "Frontend"
+        assert validate_config(cfg)["innate_vars"][0]["name"] == "Frontend"
 
     def test_project_arm_index_invalid(self, cfg):
         cfg["projects"] = [{"repo": "user/repo", "arm": 99}]
@@ -135,19 +133,19 @@ class TestAtlasKeys:
             validate_config(cfg)
 
     def test_arm_repos_must_be_a_list_of_names(self, cfg):
-        cfg["galaxy_arms"][0]["repos"] = "nebula-ui"
+        cfg["innate_vars"][0]["repos"] = "nebula-ui"
         with pytest.raises(ConfigError, match="repos must be a list"):
             validate_config(cfg)
 
     def test_a_repository_cannot_sit_on_two_arms(self, cfg):
-        cfg["galaxy_arms"][0]["repos"] = ["galaxy-dev/nebula-ui"]
-        cfg["galaxy_arms"][1]["repos"] = ["Nebula-UI"]
+        cfg["innate_vars"][0]["repos"] = ["innate-dev/nebula-ui"]
+        cfg["innate_vars"][1]["repos"] = ["Nebula-UI"]
         with pytest.raises(ConfigError, match="nebula-ui"):
             validate_config(cfg)
 
     def test_arm_repos_are_accepted(self, cfg):
-        cfg["galaxy_arms"][2]["repos"] = ["infra-tools", "deploy-scripts"]
-        assert validate_config(cfg)["galaxy_arms"][2]["repos"] == ["infra-tools", "deploy-scripts"]
+        cfg["innate_vars"][2]["repos"] = ["infra-tools", "deploy-scripts"]
+        assert validate_config(cfg)["innate_vars"][2]["repos"] == ["infra-tools", "deploy-scripts"]
 
 
 class TestProjectFields:
@@ -157,14 +155,14 @@ class TestProjectFields:
             validate_config(cfg)
 
     def test_a_project_pinned_to_one_arm_and_listed_in_another_is_rejected(self, cfg):
-        cfg["projects"][0]["arm"] = 0                    # galaxy-dev/nebula-ui
-        cfg["galaxy_arms"][1]["repos"] = ["nebula-ui"]
+        cfg["projects"][0]["arm"] = 0                    # innate-dev/nebula-ui
+        cfg["innate_vars"][1]["repos"] = ["nebula-ui"]
         with pytest.raises(ConfigError, match="nebula-ui"):
             validate_config(cfg)
 
     def test_a_project_pinned_and_listed_in_the_same_arm_is_fine(self, cfg):
         cfg["projects"][0]["arm"] = 0
-        cfg["galaxy_arms"][0]["repos"] = ["nebula-ui"]
+        cfg["innate_vars"][0]["repos"] = ["nebula-ui"]
         validate_config(cfg)
 
 
@@ -245,27 +243,27 @@ class TestRepositoryNames:
     """A name without an owner is the user's own repository; two owners can each have a repository of one name."""
 
     def test_the_same_name_under_two_owners_can_sit_on_two_arms(self, cfg):
-        cfg["galaxy_arms"][0]["repos"] = ["alice/tool"]
-        cfg["galaxy_arms"][1]["repos"] = ["bob/tool"]
+        cfg["innate_vars"][0]["repos"] = ["alice/tool"]
+        cfg["innate_vars"][1]["repos"] = ["bob/tool"]
         validate_config(cfg)
 
     def test_a_bare_name_and_the_users_own_full_name_are_the_same_repository(self, cfg):
-        cfg["galaxy_arms"][0]["repos"] = ["nebula-ui"]
-        cfg["galaxy_arms"][1]["repos"] = ["Galaxy-Dev/Nebula-UI"]
+        cfg["innate_vars"][0]["repos"] = ["nebula-ui"]
+        cfg["innate_vars"][1]["repos"] = ["Innate-Dev/Nebula-UI"]
         with pytest.raises(ConfigError, match="pick one arm"):
             validate_config(cfg)
 
     def test_a_project_of_one_owner_does_not_clash_with_a_pin_of_another(self, cfg):
         cfg["projects"] = [{"repo": "alice/tool", "arm": 0}]
-        cfg["galaxy_arms"][1]["repos"] = ["bob/tool"]
+        cfg["innate_vars"][1]["repos"] = ["bob/tool"]
         validate_config(cfg)
 
     def test_a_project_description_left_empty_is_the_same_as_none_written(self, cfg):
-        cfg["projects"] = [{"repo": "galaxy-dev/nebula-ui", "description": None}]
+        cfg["projects"] = [{"repo": "innate-dev/nebula-ui", "description": None}]
         validate_config(cfg)
 
     @pytest.mark.parametrize("arm", [True, False, "0", 1.0])
     def test_a_project_arm_must_be_a_whole_number(self, cfg, arm):
-        cfg["projects"] = [{"repo": "galaxy-dev/nebula-ui", "arm": arm}]
+        cfg["projects"] = [{"repo": "innate-dev/nebula-ui", "arm": arm}]
         with pytest.raises(ConfigError, match="arm must be an integer"):
             validate_config(cfg)

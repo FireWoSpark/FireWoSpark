@@ -2,7 +2,7 @@
 
 ## What want to do
 
-1. create an https://github.com/vinimlo/galaxy-profile.git like github profile repo
+1. create a GitHub profile repo like the usual username/username profile README
 2. use this profile as base, to tracking github repo activity includes:
     - commits
     - RELEASE

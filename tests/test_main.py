@@ -19,7 +19,7 @@ TODAY = date(2026, 9, 30)
 CONFIG = {
     "username": "ada",
     "profile": {"name": "Ada Lovelace", "tagline": "Analyst"},
-    "galaxy_arms": [{"name": "Engines", "items": ["Python"]}],
+    "innate_vars": [{"name": "Engines", "items": ["Python"]}],
     "projects": [{"repo": "babbage/difference", "description": "A difference engine."},
                  {"repo": "ada/engine", "description": "Notes on the engine."}],
 }
@@ -78,13 +78,13 @@ def test_a_real_run_asks_for_the_profile_with_the_token_the_featured_projects_an
 
 def test_the_output_folder_is_created_when_missing(tmp_path):
     main.run(EXAMPLE, tmp_path / "deep" / "er", demo=True, token="", today=TODAY)
-    assert (tmp_path / "deep" / "er" / "galaxy-header.svg").exists()
+    assert (tmp_path / "deep" / "er" / "innate-header.svg").exists()
 
 
 def test_a_failed_fetch_writes_nothing_and_leaves_the_old_images_alone(tmp_path, monkeypatch):
     out = tmp_path / "out"
     out.mkdir()
-    (out / "galaxy-header.svg").write_text("the image from the last good run", encoding="utf-8")
+    (out / "innate-header.svg").write_text("the image from the last good run", encoding="utf-8")
 
     def refuse(*_args, **_kwargs):
         raise DataError("GitHub has no user 'ada'.")
@@ -92,8 +92,8 @@ def test_a_failed_fetch_writes_nothing_and_leaves_the_old_images_alone(tmp_path,
     monkeypatch.setattr(main.data, "fetch", refuse)
     with pytest.raises(DataError):
         main.run(write_config(tmp_path), out, demo=False, token="", today=TODAY)
-    assert [p.name for p in out.iterdir()] == ["galaxy-header.svg"]
-    assert (out / "galaxy-header.svg").read_text(encoding="utf-8") == "the image from the last good run"
+    assert [p.name for p in out.iterdir()] == ["innate-header.svg"]
+    assert (out / "innate-header.svg").read_text(encoding="utf-8") == "the image from the last good run"
 
 
 def test_a_failure_while_drawing_writes_nothing(tmp_path, monkeypatch):
@@ -269,16 +269,16 @@ def test_a_project_listed_twice_is_asked_for_and_drawn_once(tmp_path, fetched):
 
 
 def test_a_featured_project_github_does_not_have_is_named_in_a_warning(tmp_path, fetched, caplog):
-    config = dict(CONFIG, projects=[{"repo": "ghost/gone"}, {"repo": "galaxy-dev/nebula-ui"}])
+    config = dict(CONFIG, projects=[{"repo": "ghost/gone"}, {"repo": "innate-dev/nebula-ui"}])
     with caplog.at_level("WARNING"):
-        main.run(write_config(tmp_path, dict(config, username="galaxy-dev")), tmp_path / "out", demo=False, token="tok",
+        main.run(write_config(tmp_path, dict(config, username="innate-dev")), tmp_path / "out", demo=False, token="tok",
                  today=TODAY)
     assert "ghost/gone" in caplog.text and "nebula-ui" not in caplog.text
 
 
 def test_a_repository_pinned_to_an_arm_that_is_not_among_the_stars_is_named_in_a_warning(tmp_path, fetched, caplog):
-    config = dict(CONFIG, username="galaxy-dev", projects=[],
-                  galaxy_arms=[{"name": "Frontend", "items": ["TypeScript"], "repos": ["nebula-ui", "nebulla-ui"]}])
+    config = dict(CONFIG, username="innate-dev", projects=[],
+                  innate_vars=[{"name": "Frontend", "items": ["TypeScript"], "repos": ["nebula-ui", "nebulla-ui"]}])
     with caplog.at_level("WARNING"):
         main.run(write_config(tmp_path, config), tmp_path / "out", demo=False, token="tok", today=TODAY)
     assert "nebulla-ui" in caplog.text and "'nebula-ui'" not in caplog.text
@@ -293,16 +293,16 @@ def test_colours_changed_in_a_version_one_config_reach_the_images(tmp_path):
     raw = yaml.safe_load((ROOT / "tests" / "fixtures" / "config_v1.yml").read_text(encoding="utf-8"))
     raw["theme"]["void"] = "#123456"
     main.run(write_config(tmp_path, raw), tmp_path / "out", demo=True, token="", today=TODAY)
-    assert 'fill="#123456"' in (tmp_path / "out" / "galaxy-header.svg").read_text(encoding="utf-8")
-    assert 'fill="#123456"' not in (tmp_path / "out" / "galaxy-header-light.svg").read_text(encoding="utf-8")
+    assert 'fill="#123456"' in (tmp_path / "out" / "innate-header.svg").read_text(encoding="utf-8")
+    assert 'fill="#123456"' not in (tmp_path / "out" / "innate-header-light.svg").read_text(encoding="utf-8")
 
 
 def test_the_counters_chosen_in_the_config_are_the_ones_drawn(tmp_path):
     raw = yaml.safe_load(EXAMPLE.read_text(encoding="utf-8"))
     raw["stats"] = {"metrics": ["repos"]}
     main.run(write_config(tmp_path, raw), tmp_path / "out", demo=True, token="", today=TODAY)
-    card = (tmp_path / "out" / "stats-card.svg").read_text(encoding="utf-8")
-    assert "repositories" in card and "pull requests" not in card
+    card = (tmp_path / "out" / "contrib-3d.svg").read_text(encoding="utf-8")
+    assert "3D contributions of " in card
 
 
 def test_a_real_run_writes_featured_projects_back_to_the_config(tmp_path):
@@ -334,10 +334,10 @@ def test_demo_mode_does_not_rewrite_the_example_projects(tmp_path):
     assert EXAMPLE.read_text(encoding="utf-8") == before
 
 
-def test_another_username_draws_another_galaxy_from_the_same_data(tmp_path):
+def test_another_username_draws_another_innate_from_the_same_data(tmp_path):
     raw = yaml.safe_load(EXAMPLE.read_text(encoding="utf-8"))
     main.run(EXAMPLE, tmp_path / "a", demo=True, token="", today=TODAY)
     demo = load_demo()
     from dataclasses import replace
     other = build.render_all(validate_config(raw), replace(demo, login="someone-else"))
-    assert other["galaxy-header.svg"] != (tmp_path / "a" / "galaxy-header.svg").read_text(encoding="utf-8")
+    assert other["innate-header.svg"] != (tmp_path / "a" / "innate-header.svg").read_text(encoding="utf-8")

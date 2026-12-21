@@ -1,6 +1,6 @@
 .venv
 .venv/
-galaxy-profile/
+innate-profile/
 __pycache__/
 *.pyc
 .env

@@ -14,7 +14,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "generator" / "demo_data.json"
-LOGIN = "galaxy-dev"
+LOGIN = "innate-dev"
 TODAY = date(2026, 9, 30)
 
 # name, stars, created, pushed, description, languages (bytes), topics, fork
@@ -43,7 +43,7 @@ REPOS = [
      {"TypeScript": 96000, "CSS": 9000}, [], False),
     ("telescope-action", 9, "2025-09-02", "2026-09-18", "A GitHub Action that watches your builds.",
      {"TypeScript": 30000, "Dockerfile": 12000, "Shell": 8000}, ["github-actions"], False),
-    ("galaxy-dev", 6, "2020-01-01", "2026-09-30", "Profile README.",
+    ("innate-dev", 6, "2020-01-01", "2026-09-30", "Profile README.",
      {"Python": 40000}, [], False),
     ("parallax-notes", 4, "2020-09-09", "2021-01-01", "Notes from a parallax workshop.",
      {}, [], False),
@@ -70,7 +70,8 @@ def _repo(row) -> dict:
         "createdAt": f"{created}T12:00:00Z",
         "pushedAt": f"{pushed}T12:00:00Z",
         "description": description,
-        "primaryLanguage": {"name": edges[0]["node"]["name"]} if edges else None,
+        "forkCount": 0 if fork else max(0, stars // 8),
+        "primaryLanguage": {"name": edges[0]["node"]["name"], "color": "#3572A5"} if edges else None,
         "languages": {"totalSize": sum(languages.values()), "edges": edges},
         "repositoryTopics": {"nodes": [{"topic": {"name": t}} for t in topics]},
     }
@@ -78,7 +79,7 @@ def _repo(row) -> dict:
 
 def _calendar() -> dict:
     """53 weeks ending in the week of TODAY: a rising year with two bursts and a quiet holiday."""
-    rng = random.Random("galaxy-dev demo")
+    rng = random.Random("innate-dev demo")
     start = TODAY - timedelta(days=(TODAY.weekday() + 1) % 7) - timedelta(weeks=52)   # a Sunday
     weeks, total = [], 0
     for w in range(53):
@@ -97,7 +98,38 @@ def _calendar() -> dict:
             total += count
             days.append({"date": day.isoformat(), "contributionCount": count})
         weeks.append({"contributionDays": days})
-    return {"totalContributions": total, "weeks": weeks}
+    nonzero = sorted(day["contributionCount"] for week in weeks for day in week["contributionDays"]
+                     if day["contributionCount"] > 0)
+    cuts = [nonzero[max(0, int(len(nonzero) * q) - 1)] for q in (0.25, 0.5, 0.75)] if nonzero else [0, 0, 0]
+    names = ("NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE")
+    for week in weeks:
+        for day in week["contributionDays"]:
+            count = day["contributionCount"]
+            if count <= 0:
+                level = 0
+            elif count <= cuts[0]:
+                level = 1
+            elif count <= cuts[1]:
+                level = 2
+            elif count <= cuts[2]:
+                level = 3
+            else:
+                level = 4
+            day["contributionLevel"] = names[level]
+    return {"isHalloween": False, "totalContributions": total, "weeks": weeks}
+
+
+def _commit_repos() -> list:
+    rows = []
+    for name, stars, _created, _pushed, _description, languages, _topics, fork in REPOS:
+        if fork or not languages:
+            continue
+        language = max(languages.items(), key=lambda item: item[1])[0]
+        rows.append({
+            "contributions": {"totalCount": max(1, stars // 3)},
+            "repository": {"primaryLanguage": {"name": language, "color": "#3572A5"}},
+        })
+    return rows
 
 
 def build() -> dict:
@@ -108,7 +140,15 @@ def build() -> dict:
                 "login": LOGIN,
                 "pullRequests": {"totalCount": 156},
                 "issues": {"totalCount": 89},
-                "contributionsCollection": {"contributionCalendar": _calendar()},
+                "contributionsCollection": {
+                    "contributionCalendar": _calendar(),
+                    "commitContributionsByRepository": _commit_repos(),
+                    "totalCommitContributions": 1680,
+                    "totalIssueContributions": 89,
+                    "totalPullRequestContributions": 156,
+                    "totalPullRequestReviewContributions": 42,
+                    "totalRepositoryContributions": len(REPOS),
+                },
                 "repositories": {"totalCount": len(REPOS), "nodes": [_repo(row) for row in REPOS]},
             }
         },

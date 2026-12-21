@@ -15,7 +15,7 @@ The profile currently uses `mint`, and `theme.default` is `light`: that is the p
 | --- | --- |
 | `mint` | Fresh green field, mint active stars, warm dormant dust. Default for this profile. |
 | `raw` | High-contrast ink on paper, square corners, almost no glow. |
-| `deep-sky` | Night sky, stars in their real colours. Original galaxy-profile default. |
+| `deep-sky` | Night sky, stars in their real colours. Original default palette. |
 | `cyanotype` | Prussian blue and paper white, one warm accent. |
 | `ember` | Charcoal and warm firelight. |
 | `ink` | Quiet paper and black ink. |

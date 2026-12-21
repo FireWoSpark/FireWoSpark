@@ -12,7 +12,7 @@ from generator.data import Repo, Snapshot
 # An arm lists technologies by the name people use; GitHub reports languages by another.
 ALIASES = {"docker": "dockerfile", "vue.js": "vue", "node.js": "javascript"}
 MIN_SHARE = 0.15          # a repository joins an arm when its languages are at least this much of its code
-STAR_LIMIT = 48           # repositories drawn in the galaxy
+STAR_LIMIT = 48           # repositories drawn in the header
 LABEL_LIMIT = 4           # stars that get their name written next to them
 FEATURED_LIMIT = 3
 NOW_DAYS, YEAR_DAYS = 30, 365
@@ -226,12 +226,12 @@ def weekly_series(snap: Snapshot) -> Optional[tuple]:
 
 @dataclass(frozen=True)
 class Arm:
-    name: Optional[str]       # None for the unnamed arms of a galaxy with no matched repository
+    name: Optional[str]       # None for the unnamed arms of a header with no matched repository
     repos: tuple              # Repo, oldest first
 
 
 @dataclass(frozen=True)
-class GalaxyModel:
+class InnateModel:
     arms: tuple               # Arm, in config order; only focus areas that have repositories
     loose: tuple              # Repo on no arm
     labels: frozenset         # keys (Repo.key) of the repositories that get a label
@@ -239,8 +239,8 @@ class GalaxyModel:
     today: Optional[date] = None   # the day a star's state is judged against
 
 
-def galaxy(snap: Snapshot, config: dict) -> GalaxyModel:
-    """What the galaxy is made of: which arms exist, which star sits on which, and who is named."""
+def innate(snap: Snapshot, config: dict) -> InnateModel:
+    """What the header is made of: which arms exist, which star sits on which, and who is named."""
     repos = visible_repos(snap, config)
     arms_config = arms_from_config(config)[0]
     assigned = assign_arms(repos, arms_config, config.get("projects", []), snap.login)
@@ -260,7 +260,7 @@ def galaxy(snap: Snapshot, config: dict) -> GalaxyModel:
         brightest = max(repos, key=lambda r: (r.stars, r.pushed)).key
         if brightest not in named:
             named.append(brightest)
-    return GalaxyModel(
+    return InnateModel(
         arms=arms or (Arm(None, ()), Arm(None, ())),
         loose=oldest_first(r for r in repos if r.key not in on_arm),
         labels=frozenset(named[:LABEL_LIMIT]),

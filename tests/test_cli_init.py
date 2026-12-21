@@ -266,7 +266,7 @@ class TestTheWholeWizard:
     def test_editing_a_version_one_config_keeps_what_the_user_had_changed(self, monkeypatch, tmp_path, sample_config):
         existing = copy.deepcopy(sample_config)
         existing["theme"]["void"] = "#101820"
-        existing["galaxy_arms"][0]["repos"] = ["nebula-ui"]
+        existing["innate_vars"][0]["repos"] = ["nebula-ui"]
         answers = {"config.yml already exists": "edit", "Configure advanced": False, "Generate SVGs now": False}
         config, _asked = self.run(monkeypatch, tmp_path, answers, existing)
         assert config["theme"] == {"dark": "deep-sky", "light": "deep-sky", "void": "#101820"}
@@ -277,7 +277,7 @@ class TestTheWholeWizard:
     def test_a_project_can_be_left_to_its_languages_or_pinned(self, monkeypatch, tmp_path):
         answers = dict(self.BASE, **{
             "Configure advanced": True, "Add a featured project": True, "Add another project": Each([True, False]),
-            "Repository": Each(["ada/engine", "ada/notes"]), "Which arm": Each([None, 1]),
+            "Repository": Each(["ada/engine", "ada/notes"]), "Which focus area": Each([None, 1]),
             "Short description": Each(["One", "Two"]),
             "Which stats": ["stars"], "Max languages": "5"})
         config, _asked = self.run(monkeypatch, tmp_path, answers)
@@ -295,19 +295,19 @@ class TestTheWholeWizard:
         for section in ("social", "projects", "stats", "languages"):
             assert config[section] == existing[section], section
         assert config["profile"] == existing["profile"]
-        assert [arm["items"] for arm in config["innate_vars"]] == [arm["items"] for arm in existing["galaxy_arms"]]
+        assert [arm["items"] for arm in config["innate_vars"]] == [arm["items"] for arm in existing["innate_vars"]]
         validate_config(config)
 
     def test_editing_keeps_items_that_are_not_in_the_catalogue(self, monkeypatch, tmp_path, sample_config):
         existing = copy.deepcopy(sample_config)
-        existing["galaxy_arms"][0]["items"] = ["TypeScript", "AWS / Oracle", "My Own Framework"]
+        existing["innate_vars"][0]["items"] = ["TypeScript", "AWS / Oracle", "My Own Framework"]
         config, _asked = self.run(monkeypatch, tmp_path, dict(self.EDIT), existing)
         assert config["innate_vars"][0]["items"] == ["TypeScript", "AWS / Oracle", "My Own Framework"]
 
     def test_a_fourth_focus_area_and_the_projects_pinned_to_it_survive_an_edit(self, monkeypatch, tmp_path, sample_config):
         existing = copy.deepcopy(sample_config)
-        existing["galaxy_arms"].append({"name": "Hardware", "items": ["Verilog"], "repos": ["fpga-toys"]})
-        existing["projects"].append({"repo": "galaxy-dev/fpga-toys", "arm": 3, "description": "Blinking lights."})
+        existing["innate_vars"].append({"name": "Hardware", "items": ["Verilog"], "repos": ["fpga-toys"]})
+        existing["projects"].append({"repo": "innate-dev/fpga-toys", "arm": 3, "description": "Blinking lights."})
         config, _asked = self.run(monkeypatch, tmp_path, dict(self.EDIT), existing)
         assert config["innate_vars"][3] == {"name": "Hardware", "items": ["Verilog"], "repos": ["fpga-toys"]}
         assert config["projects"][2]["arm"] == 3
@@ -315,11 +315,11 @@ class TestTheWholeWizard:
 
     def test_the_arm_of_a_project_can_be_any_of_the_arms_being_written(self, monkeypatch, tmp_path, sample_config):
         existing = copy.deepcopy(sample_config)
-        existing["galaxy_arms"].append({"name": "Hardware", "items": ["Verilog"]})
-        existing["projects"] = [{"repo": "galaxy-dev/fpga-toys", "arm": 3, "description": "Blinking lights."}]
+        existing["innate_vars"].append({"name": "Hardware", "items": ["Verilog"]})
+        existing["projects"] = [{"repo": "innate-dev/fpga-toys", "arm": 3, "description": "Blinking lights."}]
         answers = dict(self.EDIT, **{"Configure advanced": True, "Add another project": False})
         config, _asked = self.run(monkeypatch, tmp_path, answers, existing)
-        assert config["projects"] == [{"repo": "galaxy-dev/fpga-toys", "arm": 3, "description": "Blinking lights."}]
+        assert config["projects"] == [{"repo": "innate-dev/fpga-toys", "arm": 3, "description": "Blinking lights."}]
         validate_config(config)
 
     def test_editing_with_the_advanced_options_starts_from_what_was_there(self, monkeypatch, tmp_path, sample_config):
@@ -331,8 +331,8 @@ class TestTheWholeWizard:
         assert config["stats"] == {"metrics": ["stars", "repos"]}
         assert config["languages"] == {"exclude": ["HTML"], "max_display": 5}
         assert config["projects"] == [
-            {"repo": "galaxy-dev/nebula-ui", "arm": 0, "description": "A component library."},
-            {"repo": "galaxy-dev/stargate-api", "arm": 1, "description": "High-performance API gateway."}]
+            {"repo": "innate-dev/nebula-ui", "arm": 0, "description": "A component library."},
+            {"repo": "innate-dev/stargate-api", "arm": 1, "description": "High-performance API gateway."}]
         assert config["social"] == existing["social"] and config["profile"] == existing["profile"]
 
     def test_an_answer_left_empty_in_the_advanced_options_removes_what_was_there(self, monkeypatch, tmp_path, sample_config):
@@ -357,8 +357,8 @@ class TestTheWholeWizard:
         validate_config(config)
 
     @pytest.mark.parametrize("odd", [
-        {"profile": None}, {"profile": {"name": 2024, "tagline": None}}, {"galaxy_arms": None},
-        {"galaxy_arms": ["Frontend", {"name": None, "items": None}]}, {"stats": None, "languages": None},
+        {"profile": None}, {"profile": {"name": 2024, "tagline": None}}, {"innate_vars": None},
+        {"innate_vars": ["Frontend", {"name": None, "items": None}]}, {"stats": None, "languages": None},
         {"theme": "blue"}, {"theme": {"dark": "neon"}}, {"projects": [None, {"repo": None, "arm": True}]},
         {"social": ["a", "list"]}, {"languages": {"exclude": "HTML", "max_display": "8"}},
     ])

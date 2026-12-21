@@ -33,6 +33,8 @@ include = [
     "generator",
     "config.example.yml",
     "README.md",
-    "README.profile.md",
+    "docs/README.md",
+    "docs/README.profile.md",
+    "docs/USE_CASE.md",
     "THEMES.md",
 ]

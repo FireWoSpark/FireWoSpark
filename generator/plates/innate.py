@@ -1,4 +1,4 @@
-"""The galaxy: a face-on logarithmic spiral drawn from the profile's repositories.
+"""The header: a face-on logarithmic spiral drawn from the profile's repositories.
 
 The arms are made of loose particles that stream along them while the shape
 of the spiral stays still. That works because a logarithmic spiral maps onto
@@ -37,8 +37,8 @@ BLOOM = ((3.3, 0.035), (2.6, 0.07), (2.0, 0.13), (1.5, 0.26))   # width multipli
 OFF_AXIS = 0.085                  # further than this from the arm's axis, a particle is always small
 CLUSTERS = 8
 TILE_VARIANTS = 3                 # distinct particle patterns; further arms reuse them, out of step
-MAX_FLOWING = 18                  # flowing layers in the whole galaxy; with many arms, each gets fewer
-FULL_ARMS = 4                     # a galaxy holds the dust of this many whole arms; more arms share it
+MAX_FLOWING = 18                  # flowing layers in the whole header; with many arms, each gets fewer
+FULL_ARMS = 4                     # the header holds the dust of this many whole arms; more arms share it
 
 
 class Geometry:
@@ -237,7 +237,7 @@ def place_stars(model, geo: Geometry, seed: str) -> dict:
     near the arm's end, evenly spaced in radius. Those without an arm float
     between the arms, each tried a dozen times for a spot clear of the others.
     A loose star's spot is drawn from its own name and the seed, so it does
-    not move when something else in the galaxy changes.
+    not move when something else in the header changes.
     """
     positions = {}
     for index, (arm, cut) in enumerate(zip(model.arms, arm_cuts(model, geo))):
@@ -429,7 +429,7 @@ def _sky(geo: Geometry, theme, rng, motion) -> str:
 def _actors(geo: Geometry, cuts: list, theme, rng, motion, ids: list, keep: float = 1.0) -> str:
     """The entrance: a scattered field whose stars swirl inward, bunch up and settle onto the arms.
 
-    Each group is a sparse sample of the whole galaxy that starts rotated and
+    Each group is a sparse sample of the whole header that starts rotated and
     enlarged by its own amount; together they read as a random field, and no
     two stars follow the same path. They live four seconds and never stand
     still, so their coordinates are whole pixels. Exists only when motion is on.
@@ -483,7 +483,7 @@ def _summary(model) -> str:
 
 
 def render(model, profile: dict, theme, mobile: bool = False, motion: bool = True, seed: str = "") -> str:
-    """The galaxy header. model is model.GalaxyModel; seed (the login) fixes every random choice.
+    """The profile header. model is model.InnateModel; seed (the login) fixes every random choice.
 
     Stars and text are data and are always drawn in full. If that leaves the
     file over BYTE_BUDGET, the dust, which stands for nothing, is thinned.
@@ -499,7 +499,7 @@ def render(model, profile: dict, theme, mobile: bool = False, motion: bool = Tru
 def _compose(model, profile: dict, theme, mobile: bool, motion: bool, seed: str, keep: float) -> str:
     geo = Geometry(mobile, len(model.arms))
     mo, ts = Motion(motion), Typesetter()
-    rng = random.Random(f"galaxy:{seed}")
+    rng = random.Random(f"innate:{seed}")
     cuts = arm_cuts(model, geo)
     repos = {r.key: r for arm in model.arms for r in arm.repos}
     repos.update({r.key: r for r in model.loose})
@@ -582,5 +582,5 @@ def _compose(model, profile: dict, theme, mobile: bool, motion: bool, seed: str,
     body += labels
     body.append(identity)
     defs.append(ts.defs())
-    title = f"Galaxy of {profile.get('name', '')}".strip()
+    title = f"Profile of {profile.get('name', '')}".strip()
     return frame(theme, geo.width, geo.height, "".join(body), title, _summary(model), "".join(defs), mo)

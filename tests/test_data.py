@@ -196,7 +196,7 @@ def test_demo_snapshot_has_a_fixed_day_a_full_year_and_enough_repositories():
 
 def test_demo_snapshot_contains_the_example_configs_featured_projects():
     names = {f"{r.owner}/{r.name}" for r in load_demo().repos}
-    assert {"galaxy-dev/nebula-ui", "galaxy-dev/stargate-api"} <= names
+    assert {"innate-dev/nebula-ui", "innate-dev/stargate-api"} <= names
 
 
 def test_demo_file_is_a_graphql_payload_so_it_exercises_the_real_path():

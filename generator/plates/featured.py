@@ -1,6 +1,6 @@
 """Featured projects: a short catalogue of stars.
 
-Each project is drawn with the same star the galaxy uses for it (brightness
+Each project is drawn with the same star the header uses for it (brightness
 from its stargazers, state from its last push), lettered α, β, γ from the
 brightest, the way stars are designated within a constellation.
 """

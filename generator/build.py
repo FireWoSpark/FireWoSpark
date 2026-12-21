@@ -9,15 +9,15 @@ from __future__ import annotations
 
 from generator import model
 from generator.config import arms_from_config
-from generator.plates import VARIANTS, contributions, featured, galaxy, languages
+from generator.contrib3d import render as render_contrib3d
+from generator.plates import VARIANTS, featured, innate, languages
 from generator.themes import get_theme
 
 RENDERERS = {
-    "galaxy-header": lambda snap, config, theme, mobile, motion:
-        galaxy.render(model.galaxy(snap, config), config["profile"], theme, mobile, motion, seed=snap.login),
-    "stats-card": lambda snap, config, theme, mobile, motion:
-        contributions.render(model.weekly_series(snap), snap.counters, config["stats"]["metrics"], theme, mobile,
-                             motion),
+    "innate-header": lambda snap, config, theme, mobile, motion:
+        innate.render(model.innate(snap, config), config["profile"], theme, mobile, motion, seed=snap.login),
+    "contrib-3d": lambda snap, config, theme, mobile, motion:
+        render_contrib3d(snap, theme, mobile, motion),
     "tech-stack": lambda snap, config, theme, mobile, motion:
         languages.render(model.language_shares(snap, config["languages"]["exclude"],
                                                config["languages"]["max_display"]),

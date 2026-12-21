@@ -1,3 +1,3 @@
-"""Galaxy Profile: a GitHub profile README drawn as a galaxy."""
+"""GitHub profile README drawn from live repository data."""
 
 __version__ = "2.0.0"

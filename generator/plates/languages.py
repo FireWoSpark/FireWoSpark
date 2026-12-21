@@ -110,7 +110,7 @@ def _summary(shares: list, arms: list) -> str:
 
 
 def render(shares: list, arms: list, theme, mobile: bool = False, motion: bool = True) -> str:
-    """shares is what model.language_shares returns; arms is the config's galaxy_arms.
+    """shares is what model.language_shares returns; arms is the config's innate_vars.
 
     Every character of the declared stack is a glyph in the file, so the lists
     are what decides its size. Each focus area's list gets two lines; if that

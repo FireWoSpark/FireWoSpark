@@ -1,4 +1,4 @@
-"""Config validation and defaults for the Galaxy Profile generator."""
+"""Config validation and defaults for the GitHub profile generator."""
 
 import logging
 import re
@@ -34,16 +34,13 @@ PALETTE_KEYS = ("dark", "light")
 # README fallback when the visitor's colour scheme is unknown. Original pictures used dark.
 DEFAULT_MODE = "dark"
 
-# Focus areas. innate_vars is the name this profile uses; galaxy_arms is the old key.
+# Focus areas.
 ARMS_KEY = "innate_vars"
-LEGACY_ARMS_KEY = "galaxy_arms"
 
 
 def arms_from_config(config: dict) -> tuple:
     """The focus-area list and the key it was written under."""
-    if config.get(ARMS_KEY) is not None:
-        return config.get(ARMS_KEY), ARMS_KEY
-    return config.get(LEGACY_ARMS_KEY, []), LEGACY_ARMS_KEY
+    return config.get(ARMS_KEY, []), ARMS_KEY
 
 
 def repo_key(name: str) -> str:
@@ -88,11 +85,11 @@ def validate_config(config: dict) -> dict:
     if not profile.get("name"):
         raise ConfigError("'profile.name' is required.")
 
-    # innate_vars — required, must be a list. galaxy_arms is still accepted.
-    galaxy_arms, arms_key = arms_from_config(config)
-    if not isinstance(galaxy_arms, list) or not galaxy_arms:
+    # innate_vars — required, must be a list.
+    innate_vars, arms_key = arms_from_config(config)
+    if not isinstance(innate_vars, list) or not innate_vars:
         raise ConfigError(f"'{arms_key}' must be a non-empty list.")
-    for i, arm in enumerate(galaxy_arms):
+    for i, arm in enumerate(innate_vars):
         if not isinstance(arm, dict):
             raise ConfigError(f"{arms_key}[{i}] must be a mapping.")
         if not arm.get("name"):
@@ -105,7 +102,7 @@ def validate_config(config: dict) -> dict:
 
     # a repository can be pinned to one arm only
     pinned = {}
-    for i, arm in enumerate(galaxy_arms):
+    for i, arm in enumerate(innate_vars):
         for repo in arm.get("repos", []):
             key = full_key(repo, username)
             if key in pinned and pinned[key] != i:
@@ -127,9 +124,9 @@ def validate_config(config: dict) -> dict:
         if not proj.get("repo"):
             raise ConfigError(f"projects[{i}].repo is required.")
         arm_idx = proj.get("arm", 0)
-        if isinstance(arm_idx, bool) or not isinstance(arm_idx, int) or arm_idx < 0 or arm_idx >= len(galaxy_arms):
+        if isinstance(arm_idx, bool) or not isinstance(arm_idx, int) or arm_idx < 0 or arm_idx >= len(innate_vars):
             raise ConfigError(
-                f"projects[{i}].arm must be an integer from 0 to {len(galaxy_arms) - 1}."
+                f"projects[{i}].arm must be an integer from 0 to {len(innate_vars) - 1}."
             )
         if proj.get("description") is not None and not isinstance(proj["description"], str):
             raise ConfigError(
@@ -191,8 +188,7 @@ def validate_config(config: dict) -> dict:
     config["profile"].setdefault("tagline", "")
     config["profile"].setdefault("philosophy", "")
     config.setdefault("social", {})
-    config[ARMS_KEY] = galaxy_arms
-    config[LEGACY_ARMS_KEY] = galaxy_arms
+    config[ARMS_KEY] = innate_vars
 
     # stats and languages — optional sections; one left empty in the YAML arrives as None
     stats = _section(config, "stats")

@@ -27,14 +27,14 @@ def test_every_plate_comes_in_four_variants(config):
 
 
 def test_the_four_plates_of_the_readme_in_its_order():
-    assert list(build.RENDERERS) == ["galaxy-header", "stats-card", "tech-stack", "projects-constellation"]
+    assert list(build.RENDERERS) == ["innate-header", "contrib-3d", "tech-stack", "projects-constellation"]
 
 
 def test_each_plate_draws_its_own_data(config):
     files = build.render_all(config, load_demo())
-    assert "contributions in the last year" in files["stats-card.svg"]
+    assert "3D contributions of " in files["contrib-3d.svg"]
     assert "Declared stack:" in files["tech-stack.svg"]
-    assert "Galaxy of " in files["galaxy-header.svg"]
+    assert "Profile of " in files["innate-header.svg"]
 
 
 def test_languages_follow_the_configs_exclusions_and_limit(config):
@@ -48,10 +48,10 @@ def test_languages_follow_the_configs_exclusions_and_limit(config):
     assert top not in listed and listed.count("%") == 2
 
 
-def test_without_a_calendar_the_contributions_plate_is_the_short_one(config):
+def test_without_a_calendar_the_3d_plate_says_so(config):
     from dataclasses import replace
-    snap = replace(load_demo(), weeks=None, total_contributions=None)
-    assert 'viewBox="0 0 850 120"' in build.render_all(config, snap)["stats-card.svg"]
+    snap = replace(load_demo(), weeks=None, days=None, total_contributions=None)
+    assert "Contribution calendar is unavailable" in build.render_all(config, snap)["contrib-3d.svg"]
 
 
 def test_the_unsuffixed_file_is_the_dark_desktop_variant(config):

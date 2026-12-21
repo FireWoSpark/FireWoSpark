@@ -1,4 +1,4 @@
-"""Star names against everything else written on the galaxy, over many random profiles.
+"""Star names against everything else written on the innate, over many random profiles.
 
 A single fixture cannot tell whether names collide: that depends on where the
 stars fall. So these tests draw a few hundred galaxies with seeded random
@@ -15,8 +15,8 @@ from datetime import date, timedelta
 import pytest
 
 from generator.data import Repo
-from generator.model import Arm, GalaxyModel
-from generator.plates import galaxy
+from generator.model import Arm, InnateModel
+from generator.plates import innate
 from generator.themes import get_theme
 from tests.svgread import text_runs
 
@@ -24,7 +24,7 @@ SKY = get_theme("deep-sky", "dark")
 TODAY = date(2026, 9, 30)
 PROFILE = {"name": "Nyx Orion", "tagline": "Full Stack Developer & Open Source Explorer",
            "philosophy": '"The best code is the code that empowers others."'}
-NAMES = ["awesome-kubernetes-operators", "dotfiles", "advent-of-code-2025", "galaxy-profile",
+NAMES = ["awesome-kubernetes-operators", "dotfiles", "advent-of-code-2025", "innate-profile",
          "react-native-starter-kit", "ml-from-scratch", "blog", "competitive-programming", "terraform-aws-modules",
          "rust-raytracer", "my-portfolio-website", "data-structures-and-algorithms", "cli-tool", "neovim-config",
          "spring-boot-microservices", "leetcode-solutions"]
@@ -46,7 +46,7 @@ def random_model(rng, arm_count):
         used += count
     everyone = [r for arm in arms for r in arm.repos]
     named = {r.key for r in rng.sample(everyone, min(3, len(everyone)))} | {max(everyone, key=lambda r: r.stars).key}
-    return GalaxyModel(arms=tuple(arms), loose=(), labels=frozenset(named),
+    return InnateModel(arms=tuple(arms), loose=(), labels=frozenset(named),
                        order=tuple(r.key for r in sorted(everyone, key=lambda r: r.created)), today=TODAY)
 
 
@@ -73,7 +73,7 @@ def collisions():
         if True:
             model = random_model(rng, arm_count)
             for mobile in (False, True):
-                svg = galaxy.render(model, PROFILE, SKY, mobile=mobile, motion=False, seed=f"s{trial}")
+                svg = innate.render(model, PROFILE, SKY, mobile=mobile, motion=False, seed=f"s{trial}")
                 runs = text_runs(svg)
                 labels = [box(run) for run in runs if run["style"] == "medium"]
                 identity = [box(run) for run in runs if run["style"] in ("light", "italic")]
@@ -113,8 +113,8 @@ def test_with_many_arms_star_names_hardly_ever_cross_an_arm_name(collisions):
 # ── the hard case: four named stars side by side ─────────────────────────────
 
 def cluster(rng, mobile):
-    """Four named stars within some 60 pixels of each other, with long names, somewhere in the galaxy."""
-    geo = galaxy.Geometry(mobile, 3)
+    """Four named stars within some 60 pixels of each other, with long names, somewhere in the innate."""
+    geo = innate.Geometry(mobile, 3)
     angle, radius = rng.uniform(0, 2 * math.pi), rng.uniform(0.2, 0.95) * geo.radius
     cx, cy = geo.cx + radius * math.cos(angle), geo.cy + radius * math.sin(angle)
     names, positions = rng.sample(NAMES, 4), {}
@@ -126,7 +126,7 @@ def cluster(rng, mobile):
                 break
     stars = {name: int(1.35 ** rng.randint(0, 25)) for name in names}
     identity = [] if mobile else [(44, 155, 390, 55), (45, 211, 380, 23), (45, 262, 320, 17), (45, 281, 320, 17)]
-    boxes = [placed[3] for placed in galaxy.place_labels(names, positions, stars, geo, identity).values()]
+    boxes = [placed[3] for placed in innate.place_labels(names, positions, stars, geo, identity).values()]
     return geo, boxes, identity
 
 
@@ -143,7 +143,7 @@ def test_four_named_neighbours_with_long_names_each_find_a_place_of_their_own(mo
 
 def test_a_star_name_is_always_drawn_over_an_arm_name_never_under_it():
     """Where they do meet, the star's name stays whole: arm names are drawn first."""
-    svg = galaxy.render(random_model(random.Random(5), 6), PROFILE, SKY, motion=False, seed="s")
+    svg = innate.render(random_model(random.Random(5), 6), PROFILE, SKY, motion=False, seed="s")
     first_label = svg.index('filter="url(#lb)"')
     first_star = re.search(r'<circle r="[\d.]+" fill="(?:url\(#h[ny]\)|#[0-9a-f]{6}" fill-opacity=".09")', svg).start()
     last_arm_letter = max(match.start() for match in re.finditer(r'<use href="#i[0-9a-f]+" transform="translate', svg))

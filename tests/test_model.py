@@ -53,7 +53,7 @@ def test_share_rule_places_mixed_repositories_by_their_largest_matching_share():
     arms = assign_arms(thirteen(), ARMS, [])
     assert arms["vinimlo/dashboard-smar-pd3"] == 0       # Vue 48%, but Python 38% is the arm language
     assert arms["vinimlo/cosmos"] == 1                   # Astro 46%, TypeScript 36%
-    assert arms["vinimlo/galaxy-profile"] == 0 and arms["vinimlo/tabala"] == 1
+    assert arms["vinimlo/innate-profile"] == 0 and arms["vinimlo/tabala"] == 1
 
 
 def test_share_of_exactly_the_threshold_is_enough():
@@ -256,13 +256,13 @@ def test_empty_profile_yields_empty_models():
     assert assign_arms([], ARMS, []) == {}
 
 
-# ── the galaxy model ─────────────────────────────────────────────────────────
+# ── the header model ─────────────────────────────────────────────────────────
 
 import yaml
 
 from generator.config import validate_config
 from generator.data import load_demo
-from generator.model import Arm, GalaxyModel, galaxy
+from generator.model import Arm, InnateModel, innate
 
 
 def demo_config():
@@ -271,58 +271,58 @@ def demo_config():
 
 
 def test_only_focus_areas_with_repositories_become_arms_in_config_order():
-    model = galaxy(load_demo(), demo_config())
+    model = innate(load_demo(), demo_config())
     assert [arm.name for arm in model.arms] == ["Frontend", "Backend", "DevOps"]
     assert [r.name for r in model.arms[2].repos] == ["comet-deploy"]
 
 
 def test_repositories_on_an_arm_are_in_order_of_creation():
-    model = galaxy(load_demo(), demo_config())
+    model = innate(load_demo(), demo_config())
     assert [r.name for r in model.arms[0].repos] == [
         "dark-matter-css", "nebula-ui", "quasar-charts", "star-map", "telescope-action"]
 
 
 def test_repositories_without_an_arm_are_loose():
-    model = galaxy(load_demo(), demo_config())
+    model = innate(load_demo(), demo_config())
     assert sorted(r.name for r in model.loose) == ["aphelion", "nyx-dotfiles", "orbit-cli", "parallax-notes", "wormhole"]
 
 
 def test_a_focus_area_without_repositories_is_not_an_arm():
     config = demo_config()
-    config["galaxy_arms"].append({"name": "Hardware", "items": ["Verilog"]})
-    assert "Hardware" not in [arm.name for arm in galaxy(load_demo(), config).arms]
+    config["innate_vars"].append({"name": "Hardware", "items": ["Verilog"]})
+    assert "Hardware" not in [arm.name for arm in innate(load_demo(), config).arms]
 
 
 def test_labels_are_the_featured_projects_plus_the_brightest_repository():
     config = demo_config()
-    config["projects"] = [{"repo": "galaxy-dev/lightcurve"}]
-    assert galaxy(load_demo(), config).labels == frozenset({"galaxy-dev/lightcurve", "galaxy-dev/nebula-ui"})
+    config["projects"] = [{"repo": "innate-dev/lightcurve"}]
+    assert innate(load_demo(), config).labels == frozenset({"innate-dev/lightcurve", "innate-dev/nebula-ui"})
 
 
 def test_never_more_than_four_labels():
     config = demo_config()
     config["projects"] = [{"repo": name} for name in ("nebula-ui", "stargate-api", "orbit-cli", "lightcurve", "wormhole")]
-    assert len(galaxy(load_demo(), config).labels) == 4
+    assert len(innate(load_demo(), config).labels) == 4
 
 
-def test_entrance_order_is_the_order_of_creation_across_the_whole_galaxy():
-    model = galaxy(load_demo(), demo_config())
-    assert model.order[0] == "galaxy-dev/nyx-dotfiles" and model.order[-1] == "galaxy-dev/aphelion"
+def test_entrance_order_is_the_order_of_creation_across_the_whole_innate():
+    model = innate(load_demo(), demo_config())
+    assert model.order[0] == "innate-dev/nyx-dotfiles" and model.order[-1] == "innate-dev/aphelion"
     assert len(model.order) == 15
 
 
 def test_when_no_repository_matches_an_arm_there_are_two_unnamed_arms_and_everything_is_loose():
     config = demo_config()
-    config["innate_vars"] = config["galaxy_arms"] = [{"name": "Hardware", "items": ["Verilog"]}]
+    config["innate_vars"] = [{"name": "Hardware", "items": ["Verilog"]}]
     config["projects"] = []
-    model = galaxy(load_demo(), config)
+    model = innate(load_demo(), config)
     assert model.arms == (Arm(None, ()), Arm(None, ()))
     assert len(model.loose) == 15
 
 
 def test_empty_profile_is_two_unnamed_arms_and_nothing_else():
-    model = galaxy(snapshot([]), {"projects": [], "galaxy_arms": ARMS})
-    assert model == GalaxyModel(arms=(Arm(None, ()), Arm(None, ())), loose=(), labels=frozenset(), order=(),
+    model = innate(snapshot([]), {"projects": [], "innate_vars": ARMS})
+    assert model == InnateModel(arms=(Arm(None, ()), Arm(None, ())), loose=(), labels=frozenset(), order=(),
                                 today=TODAY)
 
 
@@ -333,7 +333,7 @@ def test_a_featured_fork_is_a_star_even_though_other_forks_are_not():
 
 # ── two repositories, one name ───────────────────────────────────────────────
 
-from generator.model import galaxy as galaxy_model
+from generator.model import innate as innate_model
 
 
 def linux_pair():
@@ -358,8 +358,8 @@ def test_featuring_ones_own_fork_by_bare_name_lets_that_fork_in():
 def test_two_repositories_with_one_name_are_two_stars_each_with_its_own_data():
     own = make("tool", stars=2, languages={"Python": 1}, created=date(2020, 1, 1))
     theirs = make("tool", stars=900, languages={"Python": 1}, owner="babbage", created=date(2021, 1, 1))
-    config = {"galaxy_arms": [{"name": "Backend", "items": ["Python"]}], "projects": [{"repo": "babbage/tool"}]}
-    model = galaxy_model(snapshot([own, theirs]), config)
+    config = {"innate_vars": [{"name": "Backend", "items": ["Python"]}], "projects": [{"repo": "babbage/tool"}]}
+    model = innate_model(snapshot([own, theirs]), config)
     assert model.order == ("ada/tool", "babbage/tool")
     assert [(r.owner, r.stars) for r in model.arms[0].repos] == [("ada", 2), ("babbage", 900)]
     assert model.labels == frozenset({"babbage/tool"})

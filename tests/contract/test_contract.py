@@ -22,8 +22,7 @@ DIGESTS = ROOT / "tests" / "golden" / "digests.json"
 
 # file stem -> (bytes, animated elements); spec section 5
 BUDGETS = {
-    "galaxy-header": (110_000, 100),
-    "stats-card": (48_000, 80),
+    "innate-header": (110_000, 100),
     "tech-stack": (48_000, 80),
     "projects-constellation": (48_000, 80),
 }
@@ -34,8 +33,11 @@ def demo_config():
         return validate_config(yaml.safe_load(handle))
 
 
+# contrib-3d is a port of the isometric calendar: hundreds of bars, so it is
+# checked in tests/test_plate_contrib3d.py rather than this plate contract.
 CASES = [(stem, palette, suffix, mode, mobile)
-         for stem in build.RENDERERS for palette in PALETTES for suffix, mode, mobile in VARIANTS]
+         for stem in build.RENDERERS if stem != "contrib-3d"
+         for palette in PALETTES for suffix, mode, mobile in VARIANTS]
 
 
 def render(stem, palette, mode, mobile, motion=True, config=None, snap=None):
@@ -102,7 +104,7 @@ def test_text_outside_the_font_still_stays_inside_the_plate(case):
     config["profile"]["tagline"] = "オープンソースの探検家 🚀"
     for project in config["projects"]:
         project["description"] = "コズミックなデザイントークンとダークファーストのテーマを備えたコンポーネントライブラリ " * 3
-    for arm in config["galaxy_arms"]:
+    for arm in config["innate_vars"]:
         arm["name"] = "フロントエンドとデザインシステム"
         arm["items"] = ["コンポーネントライブラリ", "デザイントークン", "ダークファーストのテーマ"] * 2
     svg = render(stem, palette, mode, mobile, config=config)
