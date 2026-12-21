@@ -1,4 +1,4 @@
-"""The data snapshot: GraphQL and REST payloads turned into one shape, and the demo fixture."""
+"""The data snapshot: GraphQL and REST payloads turned into one shape, and the test fixture."""
 
 import json
 from datetime import date
@@ -8,7 +8,8 @@ import pytest
 import requests
 
 from generator import data
-from generator.data import DataError, Snapshot, build_query, fetch, from_graphql, from_rest, load_demo
+from generator.data import DataError, Snapshot, build_query, fetch, from_graphql, from_rest
+from tests.snapshot import DEMO_FILE, load_demo
 
 TODAY = date(2026, 9, 30)
 SAMPLE = json.loads((Path(__file__).parent / "fixtures" / "graphql_sample.json").read_text(encoding="utf-8"))
@@ -181,26 +182,26 @@ def test_with_a_token_a_graphql_failure_is_an_error_never_a_poorer_answer_from_r
     assert http.calls == [("POST", "https://api.github.com/graphql")]
 
 
-# ── demo ─────────────────────────────────────────────────────────────────────
+# ── test fixture ─────────────────────────────────────────────────────────────
 
-def test_demo_snapshot_is_always_the_same():
+def test_fixture_snapshot_is_always_the_same():
     assert load_demo() == load_demo()
 
 
-def test_demo_snapshot_has_a_fixed_day_a_full_year_and_enough_repositories():
+def test_fixture_snapshot_has_a_fixed_day_a_full_year_and_enough_repositories():
     demo = load_demo()
     assert demo.today == date(2026, 9, 30)
     assert len(demo.weeks) == 53
     assert len([r for r in demo.repos if not r.is_fork]) >= 12
 
 
-def test_demo_snapshot_contains_the_example_configs_featured_projects():
+def test_fixture_snapshot_contains_the_example_configs_featured_projects():
     names = {f"{r.owner}/{r.name}" for r in load_demo().repos}
     assert {"innate-dev/nebula-ui", "innate-dev/stargate-api"} <= names
 
 
-def test_demo_file_is_a_graphql_payload_so_it_exercises_the_real_path():
-    payload = json.loads(data.DEMO_FILE.read_text(encoding="utf-8"))
+def test_fixture_file_is_a_graphql_payload_so_it_exercises_the_real_path():
+    payload = json.loads(DEMO_FILE.read_text(encoding="utf-8"))
     assert "user" in payload["data"] and "today" in payload
 
 

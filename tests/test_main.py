@@ -11,7 +11,8 @@ import yaml
 
 from generator import build, main
 from generator.config import ConfigError, validate_config
-from generator.data import DataError, load_demo
+from generator.data import DataError
+from tests.snapshot import load_demo
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = ROOT / "config.example.yml"
@@ -31,9 +32,17 @@ def write_config(folder, content=CONFIG):
     return path
 
 
+def example_config(folder):
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / "config.yml"
+    shutil.copy(EXAMPLE, path)
+    return path
+
+
 @pytest.fixture
 def fetched(monkeypatch):
-    """Stands in for GitHub: records how the data was asked for and answers with the demo snapshot."""
+    """Stands in for GitHub: records how the data was asked for and answers with the test snapshot."""
     calls = []
 
     def fake_fetch(login, token, extra_repos, today, http=requests):
@@ -46,8 +55,8 @@ def fetched(monkeypatch):
 
 # ── run ──────────────────────────────────────────────────────────────────────
 
-def test_demo_mode_writes_every_plate_in_every_variant(tmp_path):
-    written = main.run(EXAMPLE, tmp_path / "out", demo=True, token="", today=TODAY)
+def test_a_run_writes_every_plate_in_every_variant(tmp_path, fetched):
+    written = main.run(example_config(tmp_path), tmp_path / "out", token="", today=TODAY)
     names = sorted(path.name for path in written)
     assert len(names) == 16
     assert names == sorted(f"{stem}{suffix}.svg" for stem in build.RENDERERS
@@ -57,27 +66,28 @@ def test_demo_mode_writes_every_plate_in_every_variant(tmp_path):
         ET.fromstring(path.read_text(encoding="utf-8"))
 
 
-def test_the_files_are_what_the_build_renders(tmp_path):
-    main.run(EXAMPLE, tmp_path, demo=True, token="", today=TODAY)
-    config = validate_config(yaml.safe_load(EXAMPLE.read_text(encoding="utf-8")))
+def test_the_files_are_what_the_build_renders(tmp_path, fetched):
+    path = example_config(tmp_path)
+    main.run(path, tmp_path / "out", token="", today=TODAY)
+    config = validate_config(yaml.safe_load(path.read_text(encoding="utf-8")))
     for name, svg in build.render_all(config, load_demo()).items():
-        assert (tmp_path / name).read_text(encoding="utf-8") == svg
+        assert (tmp_path / "out" / name).read_text(encoding="utf-8") == svg
 
 
-def test_demo_mode_asks_github_for_nothing(tmp_path, fetched):
-    main.run(EXAMPLE, tmp_path, demo=True, token="tok", today=TODAY)
-    assert fetched == []
+def test_a_run_asks_github_for_the_profile(tmp_path, fetched):
+    main.run(example_config(tmp_path), tmp_path, token="tok", today=TODAY)
+    assert fetched and fetched[0]["login"] == "innate-dev" and fetched[0]["token"] == "tok"
 
 
 def test_a_real_run_asks_for_the_profile_with_the_token_the_featured_projects_and_the_day(tmp_path, fetched):
-    main.run(write_config(tmp_path), tmp_path / "out", demo=False, token="tok", today=TODAY)
+    main.run(write_config(tmp_path), tmp_path / "out", token="tok", today=TODAY)
     assert fetched == [{"login": "ada", "token": "tok", "extra_repos": ["babbage/difference", "ada/engine"],
                         "today": TODAY}]
     assert len(list((tmp_path / "out").glob("*.svg"))) == 16
 
 
-def test_the_output_folder_is_created_when_missing(tmp_path):
-    main.run(EXAMPLE, tmp_path / "deep" / "er", demo=True, token="", today=TODAY)
+def test_the_output_folder_is_created_when_missing(tmp_path, fetched):
+    main.run(example_config(tmp_path), tmp_path / "deep" / "er", token="", today=TODAY)
     assert (tmp_path / "deep" / "er" / "innate-header.svg").exists()
 
 
@@ -91,25 +101,25 @@ def test_a_failed_fetch_writes_nothing_and_leaves_the_old_images_alone(tmp_path,
 
     monkeypatch.setattr(main.data, "fetch", refuse)
     with pytest.raises(DataError):
-        main.run(write_config(tmp_path), out, demo=False, token="", today=TODAY)
+        main.run(write_config(tmp_path), out, token="", today=TODAY)
     assert [p.name for p in out.iterdir()] == ["innate-header.svg"]
     assert (out / "innate-header.svg").read_text(encoding="utf-8") == "the image from the last good run"
 
 
-def test_a_failure_while_drawing_writes_nothing(tmp_path, monkeypatch):
+def test_a_failure_while_drawing_writes_nothing(tmp_path, fetched, monkeypatch):
     def broken(_config, _snap):
         raise RuntimeError("a plate failed")
 
     monkeypatch.setattr(main.build, "render_all", broken)
     with pytest.raises(RuntimeError):
-        main.run(EXAMPLE, tmp_path / "out", demo=True, token="", today=TODAY)
+        main.run(example_config(tmp_path), tmp_path / "out", token="", today=TODAY)
     assert not (tmp_path / "out").exists() or list((tmp_path / "out").iterdir()) == []
 
 
 def test_an_invalid_config_is_reported_before_anything_is_fetched_or_written(tmp_path, fetched):
     broken = write_config(tmp_path, {"username": "ada"})
     with pytest.raises(ConfigError):
-        main.run(broken, tmp_path / "out", demo=False, token="", today=TODAY)
+        main.run(broken, tmp_path / "out", token="", today=TODAY)
     assert fetched == [] and not (tmp_path / "out").exists()
 
 
@@ -117,12 +127,12 @@ def test_a_config_that_is_not_a_mapping_is_a_config_error(tmp_path):
     path = tmp_path / "config.yml"
     path.write_text("- just\n- a list\n", encoding="utf-8")
     with pytest.raises(ConfigError):
-        main.run(path, tmp_path / "out", demo=True, token="", today=TODAY)
+        main.run(path, tmp_path / "out", token="", today=TODAY)
 
 
-def test_same_inputs_same_bytes(tmp_path):
-    first = main.run(EXAMPLE, tmp_path / "a", demo=True, token="", today=TODAY)
-    second = main.run(EXAMPLE, tmp_path / "b", demo=True, token="", today=TODAY)
+def test_same_inputs_same_bytes(tmp_path, fetched):
+    first = main.run(example_config(tmp_path / "one"), tmp_path / "a", token="", today=TODAY)
+    second = main.run(example_config(tmp_path / "two"), tmp_path / "b", token="", today=TODAY)
     assert [p.read_bytes() for p in first] == [p.read_bytes() for p in second]
 
 
@@ -141,15 +151,17 @@ def generated(project):
     return sorted(p.name for p in (project / "assets" / "generated").glob("*.svg"))
 
 
-def test_demo_flag_alone_generates_from_the_example_config(project):
-    main.main(["--demo"])
+def test_generate_writes_every_plate_from_config(project, fetched):
+    write_config(project)
+    main.main([])
     assert len(generated(project)) == 16
 
 
-def test_generate_subcommand_with_demo_does_the_same(project):
-    main.main(["generate", "--demo"])
+def test_generate_subcommand_does_the_same(project, fetched):
+    write_config(project)
+    main.main(["generate"])
     first = {p.name: p.read_bytes() for p in (project / "assets" / "generated").iterdir()}
-    main.main(["--demo"])
+    main.main([])
     assert first == {p.name: p.read_bytes() for p in (project / "assets" / "generated").iterdir()}
 
 
@@ -198,6 +210,11 @@ def test_an_invalid_config_ends_with_its_reason(project, caplog):
     assert stop.value.code == 1 and "Invalid config" in caplog.text
 
 
+def test_the_demo_flag_is_gone(project):
+    with pytest.raises(SystemExit):
+        main.main(["--demo"])
+
+
 # ── against GitHub's answers ─────────────────────────────────────────────────
 
 class Answer:
@@ -229,7 +246,7 @@ def test_a_featured_project_that_no_longer_exists_is_left_out_and_the_rest_is_dr
     sample = json.loads((ROOT / "tests" / "fixtures" / "graphql_sample.json").read_text(encoding="utf-8"))
     config = dict(CONFIG, projects=CONFIG["projects"] + [{"repo": "ghost/gone", "description": "Deleted."}])
     http = GraphQLOnly(sample)
-    written = main.run(write_config(tmp_path, config), tmp_path / "out", demo=False, token="tok", today=TODAY,
+    written = main.run(write_config(tmp_path, config), tmp_path / "out", token="tok", today=TODAY,
                        http=http)
     assert len(written) == 16
     variables = http.asked[0][2]["json"]["variables"]
@@ -245,7 +262,7 @@ def test_a_config_that_cannot_be_parsed_is_a_config_error_with_the_reason(tmp_pa
     path = tmp_path / "config.yml"
     path.write_bytes(content)
     with pytest.raises(ConfigError, match="config"):
-        main.run(path, tmp_path / "out", demo=True, token="", today=TODAY)
+        main.run(path, tmp_path / "out", token="", today=TODAY)
     assert not (tmp_path / "out").exists()
 
 
@@ -258,20 +275,20 @@ def test_an_unparseable_config_ends_with_a_message_not_a_traceback(project, capl
 
 def test_a_config_without_projects_generates_like_any_other(tmp_path, fetched):
     config = {key: value for key, value in CONFIG.items() if key != "projects"}
-    written = main.run(write_config(tmp_path, config), tmp_path / "out", demo=False, token="tok", today=TODAY)
+    written = main.run(write_config(tmp_path, config), tmp_path / "out", token="tok", today=TODAY)
     assert len(written) == 16 and fetched[0]["extra_repos"] == []
 
 
 def test_a_project_listed_twice_is_asked_for_and_drawn_once(tmp_path, fetched):
     config = dict(CONFIG, projects=CONFIG["projects"] + [{"repo": "Babbage/Difference"}])
-    main.run(write_config(tmp_path, config), tmp_path / "out", demo=False, token="tok", today=TODAY)
+    main.run(write_config(tmp_path, config), tmp_path / "out", token="tok", today=TODAY)
     assert fetched[0]["extra_repos"] == ["babbage/difference", "ada/engine"]
 
 
 def test_a_featured_project_github_does_not_have_is_named_in_a_warning(tmp_path, fetched, caplog):
     config = dict(CONFIG, projects=[{"repo": "ghost/gone"}, {"repo": "innate-dev/nebula-ui"}])
     with caplog.at_level("WARNING"):
-        main.run(write_config(tmp_path, dict(config, username="innate-dev")), tmp_path / "out", demo=False, token="tok",
+        main.run(write_config(tmp_path, dict(config, username="innate-dev")), tmp_path / "out", token="tok",
                  today=TODAY)
     assert "ghost/gone" in caplog.text and "nebula-ui" not in caplog.text
 
@@ -280,27 +297,22 @@ def test_a_repository_pinned_to_an_arm_that_is_not_among_the_stars_is_named_in_a
     config = dict(CONFIG, username="innate-dev", projects=[],
                   innate_vars=[{"name": "Frontend", "items": ["TypeScript"], "repos": ["nebula-ui", "nebulla-ui"]}])
     with caplog.at_level("WARNING"):
-        main.run(write_config(tmp_path, config), tmp_path / "out", demo=False, token="tok", today=TODAY)
+        main.run(write_config(tmp_path, config), tmp_path / "out", token="tok", today=TODAY)
     assert "nebulla-ui" in caplog.text and "'nebula-ui'" not in caplog.text
 
 
-def test_the_demo_flag_works_on_either_side_of_the_subcommand(project):
-    main.main(["--demo", "generate"])
-    assert len(generated(project)) == 16
-
-
-def test_colours_changed_in_a_version_one_config_reach_the_images(tmp_path):
+def test_colours_changed_in_a_version_one_config_reach_the_images(tmp_path, fetched):
     raw = yaml.safe_load((ROOT / "tests" / "fixtures" / "config_v1.yml").read_text(encoding="utf-8"))
     raw["theme"]["void"] = "#123456"
-    main.run(write_config(tmp_path, raw), tmp_path / "out", demo=True, token="", today=TODAY)
+    main.run(write_config(tmp_path, raw), tmp_path / "out", token="", today=TODAY)
     assert 'fill="#123456"' in (tmp_path / "out" / "innate-header.svg").read_text(encoding="utf-8")
     assert 'fill="#123456"' not in (tmp_path / "out" / "innate-header-light.svg").read_text(encoding="utf-8")
 
 
-def test_the_counters_chosen_in_the_config_are_the_ones_drawn(tmp_path):
+def test_the_counters_chosen_in_the_config_are_the_ones_drawn(tmp_path, fetched):
     raw = yaml.safe_load(EXAMPLE.read_text(encoding="utf-8"))
     raw["stats"] = {"metrics": ["repos"]}
-    main.run(write_config(tmp_path, raw), tmp_path / "out", demo=True, token="", today=TODAY)
+    main.run(write_config(tmp_path, raw), tmp_path / "out", token="", today=TODAY)
     card = (tmp_path / "out" / "contrib-3d.svg").read_text(encoding="utf-8")
     assert "3D contributions of " in card
 
@@ -309,7 +321,7 @@ def test_a_real_run_writes_featured_projects_back_to_the_config(tmp_path):
     import json
     sample = json.loads((ROOT / "tests" / "fixtures" / "graphql_sample.json").read_text(encoding="utf-8"))
     path = write_config(tmp_path)
-    main.run(path, tmp_path / "out", demo=False, token="tok", today=TODAY, http=GraphQLOnly(sample))
+    main.run(path, tmp_path / "out", token="tok", today=TODAY, http=GraphQLOnly(sample))
     projects = yaml.safe_load(path.read_text(encoding="utf-8"))["projects"]
     assert [project["repo"] for project in projects] == [
         "babbage/difference", "ada/engine", "ada/notes"]
@@ -321,22 +333,22 @@ def test_a_real_run_fills_an_empty_projects_list_from_the_live_repositories(tmp_
     import json
     sample = json.loads((ROOT / "tests" / "fixtures" / "graphql_sample.json").read_text(encoding="utf-8"))
     path = write_config(tmp_path, dict(CONFIG, projects=[]))
-    main.run(path, tmp_path / "out", demo=False, token="tok", today=TODAY, http=GraphQLOnly(sample))
+    main.run(path, tmp_path / "out", token="tok", today=TODAY, http=GraphQLOnly(sample))
     projects = yaml.safe_load(path.read_text(encoding="utf-8"))["projects"]
     assert [project["repo"] for project in projects] == ["ada/engine", "ada/notes"]
     featured = (tmp_path / "out" / "projects-constellation.svg").read_text(encoding="utf-8")
     assert "engine" in featured and "notes" in featured and "No featured projects yet" not in featured
 
 
-def test_demo_mode_does_not_rewrite_the_example_projects(tmp_path):
+def test_a_run_does_not_rewrite_the_example_file(tmp_path, fetched):
     before = EXAMPLE.read_text(encoding="utf-8")
-    main.run(EXAMPLE, tmp_path / "out", demo=True, token="", today=TODAY)
+    main.run(example_config(tmp_path), tmp_path / "out", token="", today=TODAY)
     assert EXAMPLE.read_text(encoding="utf-8") == before
 
 
-def test_another_username_draws_another_innate_from_the_same_data(tmp_path):
+def test_another_username_draws_another_innate_from_the_same_data(tmp_path, fetched):
     raw = yaml.safe_load(EXAMPLE.read_text(encoding="utf-8"))
-    main.run(EXAMPLE, tmp_path / "a", demo=True, token="", today=TODAY)
+    main.run(example_config(tmp_path), tmp_path / "a", token="", today=TODAY)
     demo = load_demo()
     from dataclasses import replace
     other = build.render_all(validate_config(raw), replace(demo, login="someone-else"))

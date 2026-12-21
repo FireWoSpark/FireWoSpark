@@ -5,9 +5,6 @@
 #   cp config.example.yml config.yml
 #   # Edit config.yml with your details
 #   python -m generator.main
-#
-# Demo mode (no API calls, uses this file directly):
-#   python -m generator.main --demo
 
 # Your GitHub username (required)
 username: innate-dev

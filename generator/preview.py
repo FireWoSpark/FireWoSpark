@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import os
+import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
+import requests
 import yaml
 
-from generator import model
-from generator.config import validate_config
-from generator.data import load_demo
+from generator import data, model
+from generator.config import ConfigError, validate_config
 from generator.plates import innate
 from generator.themes import PALETTES, get_theme
 
@@ -21,9 +24,10 @@ def write_previews(out_dir: Optional[Path] = None) -> list[Path]:
     """Draw every palette in dark and light. Returns the files written."""
     config_path = ROOT / "config.yml"
     if not config_path.exists():
-        config_path = ROOT / "config.example.yml"
+        raise FileNotFoundError("config.yml not found. Copy config.example.yml to config.yml and edit it.")
     config = validate_config(yaml.safe_load(config_path.read_text(encoding="utf-8")))
-    snap = load_demo()
+    snap = data.fetch(config["username"], os.environ.get("GITHUB_TOKEN", ""), [],
+                      datetime.now(timezone.utc).date())
     view = model.innate(snap, config)
     target = Path(out_dir) if out_dir is not None else OUT
     target.mkdir(parents=True, exist_ok=True)
@@ -40,5 +44,15 @@ def write_previews(out_dir: Optional[Path] = None) -> list[Path]:
 
 
 def run_preview() -> None:
-    written = write_previews()
+    try:
+        written = write_previews()
+    except FileNotFoundError as error:
+        print(error)
+        sys.exit(1)
+    except ConfigError as error:
+        print(f"Invalid config: {error}")
+        sys.exit(1)
+    except (data.DataError, requests.exceptions.RequestException) as error:
+        print(f"Could not read the profile from GitHub: {error}")
+        sys.exit(1)
     print(f"wrote {len(written)} previews to {OUT}")

@@ -8,7 +8,7 @@ import yaml
 
 from generator import build
 from generator.config import validate_config
-from generator.data import load_demo
+from tests.snapshot import load_demo
 
 ROOT = Path(__file__).resolve().parent.parent
 RETIRED = ("utils", "svg_builder", "github_api", "templates")

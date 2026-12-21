@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FireWoSpark · 仓库状态</title>
+  <style>
+    :root {
+      --bg: #f2faf6;
+      --ink: #10241c;
+      --mute: #4d6b5e;
+      --line: #cfe3d8;
+      --card: #ffffff;
+      --accent: #0d7a58;
+      --accent-soft: #d7f3e8;
+      --open: #0d7a58;
+      --closed: #9a5b32;
+      --merged: #3d5a80;
+      --shadow: 0 10px 30px rgba(16, 36, 28, 0.06);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); }
+    body {
+      font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+      line-height: 1.45;
+    }
+    a { color: inherit; }
+    .shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+    aside {
+      border-right: 1px solid var(--line);
+      padding: 28px 18px;
+      background: #e7f6ef;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+    }
+    .brand { margin: 0 0 6px; font-size: 13px; letter-spacing: 0.08em; color: var(--accent); }
+    h1 { margin: 0 0 22px; font-size: 22px; font-weight: 650; }
+    .repo {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      width: 100%; margin: 0 0 6px; padding: 10px 12px; border: 0; border-radius: 12px;
+      background: transparent; color: inherit; text-align: left; cursor: pointer; font: inherit;
+    }
+    .repo:hover, .repo[aria-current="true"] { background: #fff; box-shadow: var(--shadow); }
+    .repo small { color: var(--mute); }
+    main { padding: 28px 32px 48px; }
+    .week { color: var(--mute); margin: 0 0 16px; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow); }
+    .stat b { display: block; font-size: 28px; font-weight: 650; }
+    .stat span { color: var(--mute); font-size: 13px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 18px; align-items: center; }
+    .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .group em { font-style: normal; color: var(--mute); font-size: 13px; margin-right: 4px; }
+    .chip {
+      border: 1px solid var(--line); background: #fff; color: inherit; border-radius: 999px;
+      padding: 5px 11px; font: inherit; cursor: pointer;
+    }
+    .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .cards { display: grid; gap: 12px; }
+    .card {
+      display: block; text-decoration: none; background: var(--card); border: 1px solid var(--line);
+      border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow);
+    }
+    .card:hover { border-color: var(--accent); }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; color: var(--mute); font-size: 13px; }
+    .badge { border-radius: 999px; padding: 2px 8px; background: var(--accent-soft); color: var(--accent); }
+    .badge.closed { background: #f6e6db; color: var(--closed); }
+    .badge.merged { background: #e4ebf4; color: var(--merged); }
+    .title { margin: 0 0 10px; font-size: 18px; font-weight: 650; }
+    .labels { display: flex; flex-wrap: wrap; gap: 6px; }
+    .label { border-radius: 999px; padding: 2px 8px; font-size: 12px; color: #10241c; }
+    .empty { color: var(--mute); padding: 28px 4px; }
+    @media (max-width: 860px) {
+      .shell { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      main { padding: 20px 16px 36px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="brand">FireWoSpark</p>
+      <h1>仓库状态</h1>
+      <nav id="repos"></nav>
+    </aside>
+    <main>
+      <p class="week" id="week"></p>
+      <section class="stats" id="stats"></section>
+      <section class="filters" id="filters"></section>
+      <section class="cards" id="cards"></section>
+    </main>
+  </div>
+  <script id="board" type="application/json">{"login": "FireWoSpark", "generated": "2026-12-21T06:57:44Z", "week": {"start": "2026-12-20T16:00:00Z", "end": "2026-12-21T06:57:44Z", "label": "12月21日 – 12月21日"}, "repos": [{"name": "innate-motion", "full_name": "FireWoSpark/innate-motion", "description": "", "url": "https://github.com/FireWoSpark/innate-motion", "open_issues": 0, "open_prs": 4}, {"name": "solve-it", "full_name": "FireWoSpark/solve-it", "description": "solve your own problem", "url": "https://github.com/FireWoSpark/solve-it", "open_issues": 0, "open_prs": 0}, {"name": "innate-awesome-directory", "full_name": "FireWoSpark/innate-awesome-directory", "description": "awesome repo to website", "url": "https://github.com/FireWoSpark/innate-awesome-directory", "open_issues": 0, "open_prs": 0}, {"name": "FireWoSpark", "full_name": "FireWoSpark/FireWoSpark", "description": "", "url": "https://github.com/FireWoSpark/FireWoSpark", "open_issues": 1, "open_prs": 0}], "items": [{"repo": "FireWoSpark", "kind": "issue", "number": 1, "title": "stats.metrics 尚未接入当前主页图", "state": "open", "labels": [], "author": "FireWoSpark", "created": "2026-12-21T05:56:30Z", "updated": "2026-12-21T05:56:30Z", "url": "https://github.com/FireWoSpark/FireWoSpark/issues/1", "comments": 0}, {"repo": "innate-motion", "kind": "pr", "number": 4, "title": "Bump softprops/action-gh-release from 3.0.5 to 3.0.6", "state": "open", "labels": [{"name": "dependencies", "color": "0366d6"}, {"name": "github_actions", "color": "000000"}], "author": "dependabot[bot]", "created": "2026-12-18T10:40:19Z", "updated": "2026-12-18T10:40:21Z", "url": "https://github.com/FireWoSpark/innate-motion/pull/4", "comments": 0}, {"repo": "innate-motion", "kind": "pr", "number": 3, "title": "Bump github/codeql-action/init from 4.39.5 to 4.39.7", "state": "open", "labels": [{"name": "dependencies", "color": "0366d6"}, {"name": "github_actions", "color": "000000"}], "author": "dependabot[bot]", "created": "2026-12-18T10:40:14Z", "updated": "2026-12-18T10:40:15Z", "url": "https://github.com/FireWoSpark/innate-motion/pull/3", "comments": 0}, {"repo": "innate-motion", "kind": "pr", "number": 2, "title": "Bump github/codeql-action/upload-sarif from 4.39.5 to 4.39.7", "state": "open", "labels": [{"name": "dependencies", "color": "0366d6"}, {"name": "github_actions", "color": "000000"}], "author": "dependabot[bot]", "created": "2026-12-18T10:40:07Z", "updated": "2026-12-18T10:40:08Z", "url": "https://github.com/FireWoSpark/innate-motion/pull/2", "comments": 0}, {"repo": "innate-motion", "kind": "pr", "number": 1, "title": "Bump github/codeql-action/analyze from 4.39.5 to 4.39.7", "state": "open", "labels": [{"name": "dependencies", "color": "0366d6"}, {"name": "github_actions", "color": "000000"}], "author": "dependabot[bot]", "created": "2026-12-18T10:39:59Z", "updated": "2026-12-18T10:40:01Z", "url": "https://github.com/FireWoSpark/innate-motion/pull/1", "comments": 0}], "releases": [{"repo": "innate-motion", "name": "v4.40.24", "tag": "v4.40.24", "published": "2026-12-18T10:38:57Z", "url": "https://github.com/FireWoSpark/innate-motion/releases/tag/v4.40.24"}], "commits": [{"repo": "innate-awesome-directory", "sha": "0bca29d", "message": "Publish the awesome directory hub and a GitHub Pages workflow.", "date": "2026-12-21T06:50:00Z", "url": "https://github.com/FireWoSpark/innate-awesome-directory/commit/0bca29d73b6343bf74c099665caf93c06957d719", "author": "FireWoSpark"}, {"repo": "FireWoSpark", "sha": "4d72ff4", "message": "remove make file", "date": "2026-12-21T05:47:51Z", "url": "https://github.com/FireWoSpark/FireWoSpark/commit/4d72ff4714c4a31efdb9134395539e928ed50d91", "author": "FireWoSpark"}, {"repo": "FireWoSpark", "sha": "dbffe16", "message": "update latest codes", "date": "2026-12-21T05:46:31Z", "url": "https://github.com/FireWoSpark/FireWoSpark/commit/dbffe16a8326cd13c0bc1a091b917318c72143b6", "author": "FireWoSpark"}, {"repo": "FireWoSpark", "sha": "3db28fd", "message": "Add a Python skill that regenerates the profile intro from real SVGs.", "date": "2026-12-21T04:04:08Z", "url": "https://github.com/FireWoSpark/FireWoSpark/commit/3db28fd741915b92ab94063fe18801f61acf8fbe", "author": "FireWoSpark"}, {"repo": "FireWoSpark", "sha": "4065312", "message": "chore: update profile SVGs [skip ci]", "date": "2026-12-21T02:06:22Z", "url": "https://github.com/FireWoSpark/FireWoSpark/commit/40653123b140a5eecf450b14ab06be13546e9531", "author": "github-actions[bot]"}, {"repo": "FireWoSpark", "sha": "5743f80", "message": "remove change log", "date": "2026-12-21T02:04:15Z", "url": "https://github.com/FireWoSpark/FireWoSpark/commit/5743f807d816a16f9af964b5f043c8d3084b3237", "author": "FireWoSpark"}, {"repo": "FireWoSpark", "sha": "7fd3a48", "message": "update latest codes", "date": "2026-12-21T02:03:06Z", "url": "https://github.com/FireWoSpark/FireWoSpark/commit/7fd3a485e4d73b48bfb29ebd5bcf0dda211ce601", "author": "FireWoSpark"}]}</script>
+  <script>
+    const board = JSON.parse(document.getElementById("board").textContent);
+    const state = { repo: "all", status: "open", kind: "all", label: "all" };
+
+    function inWeek(value) {
+      const time = Date.parse(value);
+      return time >= Date.parse(board.week.start) && time <= Date.parse(board.week.end);
+    }
+    function forRepo(entry) {
+      return state.repo === "all" || entry.repo === state.repo;
+    }
+    function labelsInScope() {
+      const names = new Set();
+      board.items.filter(forRepo).forEach(item => item.labels.forEach(label => names.add(label.name)));
+      return Array.from(names).sort((a, b) => a.localeCompare(b, "zh"));
+    }
+    function visibleItems() {
+      return board.items.filter(item => {
+        if (!forRepo(item)) return false;
+        if (state.status === "open" && item.state !== "open") return false;
+        if (state.status === "closed" && item.state === "open") return false;
+        if (state.kind !== "all" && item.kind !== state.kind) return false;
+        if (state.label !== "all" && !item.labels.some(label => label.name === state.label)) return false;
+        return true;
+      });
+    }
+    function weekStats() {
+      return {
+        issues: board.items.filter(item => forRepo(item) && item.kind === "issue" && inWeek(item.created)).length,
+        prs: board.items.filter(item => forRepo(item) && item.kind === "pr" && inWeek(item.created)).length,
+        releases: board.releases.filter(item => forRepo(item) && inWeek(item.published)).length,
+        commits: board.commits.filter(item => forRepo(item) && inWeek(item.date)).length,
+      };
+    }
+    function button(label, pressed, onClick) {
+      const node = document.createElement("button");
+      node.type = "button";
+      node.className = "chip";
+      node.textContent = label;
+      node.setAttribute("aria-pressed", pressed ? "true" : "false");
+      node.addEventListener("click", onClick);
+      return node;
+    }
+    function renderRepos() {
+      const nav = document.getElementById("repos");
+      nav.replaceChildren();
+      const rows = [{
+        name: "all",
+        title: "全部",
+        open_issues: board.repos.reduce((sum, repo) => sum + repo.open_issues, 0),
+        open_prs: board.repos.reduce((sum, repo) => sum + repo.open_prs, 0),
+      }].concat(board.repos);
+      rows.forEach(repo => {
+        const node = document.createElement("button");
+        node.type = "button";
+        node.className = "repo";
+        if (state.repo === repo.name) node.setAttribute("aria-current", "true");
+        const title = document.createElement("span");
+        title.textContent = repo.title || repo.name;
+        const count = document.createElement("small");
+        count.textContent = (repo.open_issues || 0) + " / " + (repo.open_prs || 0);
+        node.append(title, count);
+        node.addEventListener("click", () => {
+          state.repo = repo.name;
+          state.label = "all";
+          location.hash = "#/" + repo.name;
+          render();
+        });
+        nav.append(node);
+      });
+    }
+    function renderStats() {
+      const stats = weekStats();
+      const root = document.getElementById("stats");
+      root.replaceChildren();
+      [["issues", "本周 Issue"], ["prs", "本周 PR"], ["releases", "本周 Release"], ["commits", "本周 Commit"]].forEach(([key, label]) => {
+        const card = document.createElement("div");
+        card.className = "stat";
+        const value = document.createElement("b");
+        value.textContent = String(stats[key]);
+        const name = document.createElement("span");
+        name.textContent = label;
+        card.append(value, name);
+        root.append(card);
+      });
+      const selected = board.repos.find(repo => repo.name === state.repo);
+      document.getElementById("week").textContent = "本周 " + board.week.label + (selected && selected.description ? " · " + selected.description : "");
+    }
+    function renderFilters() {
+      const root = document.getElementById("filters");
+      root.replaceChildren();
+      const groups = [
+        ["状态", [["open", "打开"], ["closed", "已关闭"], ["all", "全部"]], "status"],
+        ["类型", [["all", "全部"], ["issue", "Issue"], ["pr", "PR"]], "kind"],
+      ];
+      groups.forEach(([title, options, key]) => {
+        const group = document.createElement("div");
+        group.className = "group";
+        const name = document.createElement("em");
+        name.textContent = title;
+        group.append(name);
+        options.forEach(([value, label]) => {
+          group.append(button(label, state[key] === value, () => { state[key] = value; render(); }));
+        });
+        root.append(group);
+      });
+      const labels = labelsInScope();
+      if (labels.length) {
+        const group = document.createElement("div");
+        group.className = "group";
+        const name = document.createElement("em");
+        name.textContent = "标签";
+        group.append(name);
+        group.append(button("全部", state.label === "all", () => { state.label = "all"; render(); }));
+        labels.forEach(label => {
+          group.append(button(label, state.label === label, () => { state.label = label; render(); }));
+        });
+        root.append(group);
+      }
+    }
+    function inkFor(hex) {
+      const value = String(hex || "888888").replace("#", "");
+      const red = parseInt(value.slice(0, 2), 16) || 0;
+      const green = parseInt(value.slice(2, 4), 16) || 0;
+      const blue = parseInt(value.slice(4, 6), 16) || 0;
+      return (0.299 * red + 0.587 * green + 0.114 * blue) > 150 ? "#10241c" : "#ffffff";
+    }
+    function stateLabel(value) {
+      return value === "open" ? "打开" : value === "merged" ? "已合并" : "已关闭";
+    }
+    function renderCards() {
+      const root = document.getElementById("cards");
+      root.replaceChildren();
+      const items = visibleItems();
+      if (!items.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "当前筛选下没有 Issue 或 PR。";
+        root.append(empty);
+        return;
+      }
+      items.forEach(item => {
+        const card = document.createElement("a");
+        card.className = "card";
+        card.href = item.url;
+        card.target = "_blank";
+        card.rel = "noreferrer";
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        const kind = document.createElement("span");
+        kind.className = "badge" + (item.state === "open" ? "" : " " + item.state);
+        kind.textContent = (item.kind === "pr" ? "PR" : "Issue") + " · " + stateLabel(item.state);
+        const where = document.createElement("span");
+        where.textContent = item.repo + " #" + item.number;
+        const who = document.createElement("span");
+        who.textContent = item.author;
+        meta.append(kind, where, who);
+        const title = document.createElement("p");
+        title.className = "title";
+        title.textContent = item.title;
+        card.append(meta, title);
+        if (item.labels.length) {
+          const labels = document.createElement("div");
+          labels.className = "labels";
+          item.labels.forEach(label => {
+            const chip = document.createElement("span");
+            chip.className = "label";
+            chip.textContent = label.name;
+            chip.style.background = "#" + label.color;
+            chip.style.color = inkFor(label.color);
+            labels.append(chip);
+          });
+          card.append(labels);
+        }
+        root.append(card);
+      });
+    }
+    function render() {
+      renderRepos();
+      renderStats();
+      renderFilters();
+      renderCards();
+    }
+    const fromHash = decodeURIComponent((location.hash || "").replace(/^#\/?/, ""));
+    if (fromHash === "all" || board.repos.some(repo => repo.name === fromHash)) state.repo = fromHash || "all";
+    render();
+  </script>
+</body>
+</html>

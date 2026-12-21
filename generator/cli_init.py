@@ -427,10 +427,7 @@ def _save_config(config: dict) -> str:
         "#\n"
         "# Regenerate SVGs with:\n"
         "#   profile generate\n"
-        "#   readme generate\n"
-        "#\n"
-        "# Demo mode (no API calls):\n"
-        "#   profile generate --demo\n\n"
+        "#   readme generate\n\n"
     )
 
     with open(path, "w", encoding="utf-8") as f:
@@ -451,4 +448,4 @@ def _offer_generation():
         print("\nGenerating SVGs...")
         from generator.main import generate
 
-        generate(argparse.Namespace(demo=False))
+        generate(argparse.Namespace())

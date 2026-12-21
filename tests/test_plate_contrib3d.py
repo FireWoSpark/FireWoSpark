@@ -8,7 +8,7 @@ import yaml
 from generator.contrib3d.colors import darker, parse
 from generator.contrib3d.render import render
 from generator.config import validate_config
-from generator.data import load_demo
+from tests.snapshot import load_demo
 from generator.themes import get_theme
 
 

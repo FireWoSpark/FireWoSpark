@@ -1,0 +1,213 @@
+{
+  "login": "FireWoSpark",
+  "generated": "2026-12-21T06:57:44Z",
+  "week": {
+    "start": "2026-12-20T16:00:00Z",
+    "end": "2026-12-21T06:57:44Z",
+    "label": "12月21日 – 12月21日"
+  },
+  "repos": [
+    {
+      "name": "innate-motion",
+      "full_name": "FireWoSpark/innate-motion",
+      "description": "",
+      "url": "https://github.com/FireWoSpark/innate-motion",
+      "open_issues": 0,
+      "open_prs": 4
+    },
+    {
+      "name": "solve-it",
+      "full_name": "FireWoSpark/solve-it",
+      "description": "solve your own problem",
+      "url": "https://github.com/FireWoSpark/solve-it",
+      "open_issues": 0,
+      "open_prs": 0
+    },
+    {
+      "name": "innate-awesome-directory",
+      "full_name": "FireWoSpark/innate-awesome-directory",
+      "description": "awesome repo to website",
+      "url": "https://github.com/FireWoSpark/innate-awesome-directory",
+      "open_issues": 0,
+      "open_prs": 0
+    },
+    {
+      "name": "FireWoSpark",
+      "full_name": "FireWoSpark/FireWoSpark",
+      "description": "",
+      "url": "https://github.com/FireWoSpark/FireWoSpark",
+      "open_issues": 1,
+      "open_prs": 0
+    }
+  ],
+  "items": [
+    {
+      "repo": "FireWoSpark",
+      "kind": "issue",
+      "number": 1,
+      "title": "stats.metrics 尚未接入当前主页图",
+      "state": "open",
+      "labels": [],
+      "author": "FireWoSpark",
+      "created": "2026-12-21T05:56:30Z",
+      "updated": "2026-12-21T05:56:30Z",
+      "url": "https://github.com/FireWoSpark/FireWoSpark/issues/1",
+      "comments": 0
+    },
+    {
+      "repo": "innate-motion",
+      "kind": "pr",
+      "number": 4,
+      "title": "Bump softprops/action-gh-release from 3.0.5 to 3.0.6",
+      "state": "open",
+      "labels": [
+        {
+          "name": "dependencies",
+          "color": "0366d6"
+        },
+        {
+          "name": "github_actions",
+          "color": "000000"
+        }
+      ],
+      "author": "dependabot[bot]",
+      "created": "2026-12-18T10:40:19Z",
+      "updated": "2026-12-18T10:40:21Z",
+      "url": "https://github.com/FireWoSpark/innate-motion/pull/4",
+      "comments": 0
+    },
+    {
+      "repo": "innate-motion",
+      "kind": "pr",
+      "number": 3,
+      "title": "Bump github/codeql-action/init from 4.39.5 to 4.39.7",
+      "state": "open",
+      "labels": [
+        {
+          "name": "dependencies",
+          "color": "0366d6"
+        },
+        {
+          "name": "github_actions",
+          "color": "000000"
+        }
+      ],
+      "author": "dependabot[bot]",
+      "created": "2026-12-18T10:40:14Z",
+      "updated": "2026-12-18T10:40:15Z",
+      "url": "https://github.com/FireWoSpark/innate-motion/pull/3",
+      "comments": 0
+    },
+    {
+      "repo": "innate-motion",
+      "kind": "pr",
+      "number": 2,
+      "title": "Bump github/codeql-action/upload-sarif from 4.39.5 to 4.39.7",
+      "state": "open",
+      "labels": [
+        {
+          "name": "dependencies",
+          "color": "0366d6"
+        },
+        {
+          "name": "github_actions",
+          "color": "000000"
+        }
+      ],
+      "author": "dependabot[bot]",
+      "created": "2026-12-18T10:40:07Z",
+      "updated": "2026-12-18T10:40:08Z",
+      "url": "https://github.com/FireWoSpark/innate-motion/pull/2",
+      "comments": 0
+    },
+    {
+      "repo": "innate-motion",
+      "kind": "pr",
+      "number": 1,
+      "title": "Bump github/codeql-action/analyze from 4.39.5 to 4.39.7",
+      "state": "open",
+      "labels": [
+        {
+          "name": "dependencies",
+          "color": "0366d6"
+        },
+        {
+          "name": "github_actions",
+          "color": "000000"
+        }
+      ],
+      "author": "dependabot[bot]",
+      "created": "2026-12-18T10:39:59Z",
+      "updated": "2026-12-18T10:40:01Z",
+      "url": "https://github.com/FireWoSpark/innate-motion/pull/1",
+      "comments": 0
+    }
+  ],
+  "releases": [
+    {
+      "repo": "innate-motion",
+      "name": "v4.40.24",
+      "tag": "v4.40.24",
+      "published": "2026-12-18T10:38:57Z",
+      "url": "https://github.com/FireWoSpark/innate-motion/releases/tag/v4.40.24"
+    }
+  ],
+  "commits": [
+    {
+      "repo": "innate-awesome-directory",
+      "sha": "0bca29d",
+      "message": "Publish the awesome directory hub and a GitHub Pages workflow.",
+      "date": "2026-12-21T06:50:00Z",
+      "url": "https://github.com/FireWoSpark/innate-awesome-directory/commit/0bca29d73b6343bf74c099665caf93c06957d719",
+      "author": "FireWoSpark"
+    },
+    {
+      "repo": "FireWoSpark",
+      "sha": "4d72ff4",
+      "message": "remove make file",
+      "date": "2026-12-21T05:47:51Z",
+      "url": "https://github.com/FireWoSpark/FireWoSpark/commit/4d72ff4714c4a31efdb9134395539e928ed50d91",
+      "author": "FireWoSpark"
+    },
+    {
+      "repo": "FireWoSpark",
+      "sha": "dbffe16",
+      "message": "update latest codes",
+      "date": "2026-12-21T05:46:31Z",
+      "url": "https://github.com/FireWoSpark/FireWoSpark/commit/dbffe16a8326cd13c0bc1a091b917318c72143b6",
+      "author": "FireWoSpark"
+    },
+    {
+      "repo": "FireWoSpark",
+      "sha": "3db28fd",
+      "message": "Add a Python skill that regenerates the profile intro from real SVGs.",
+      "date": "2026-12-21T04:04:08Z",
+      "url": "https://github.com/FireWoSpark/FireWoSpark/commit/3db28fd741915b92ab94063fe18801f61acf8fbe",
+      "author": "FireWoSpark"
+    },
+    {
+      "repo": "FireWoSpark",
+      "sha": "4065312",
+      "message": "chore: update profile SVGs [skip ci]",
+      "date": "2026-12-21T02:06:22Z",
+      "url": "https://github.com/FireWoSpark/FireWoSpark/commit/40653123b140a5eecf450b14ab06be13546e9531",
+      "author": "github-actions[bot]"
+    },
+    {
+      "repo": "FireWoSpark",
+      "sha": "5743f80",
+      "message": "remove change log",
+      "date": "2026-12-21T02:04:15Z",
+      "url": "https://github.com/FireWoSpark/FireWoSpark/commit/5743f807d816a16f9af964b5f043c8d3084b3237",
+      "author": "FireWoSpark"
+    },
+    {
+      "repo": "FireWoSpark",
+      "sha": "7fd3a48",
+      "message": "update latest codes",
+      "date": "2026-12-21T02:03:06Z",
+      "url": "https://github.com/FireWoSpark/FireWoSpark/commit/7fd3a485e4d73b48bfb29ebd5bcf0dda211ce601",
+      "author": "FireWoSpark"
+    }
+  ]
+}

@@ -261,7 +261,7 @@ def test_empty_profile_yields_empty_models():
 import yaml
 
 from generator.config import validate_config
-from generator.data import load_demo
+from tests.snapshot import load_demo
 from generator.model import Arm, InnateModel, innate
 
 

@@ -213,7 +213,8 @@ from datetime import date, timedelta
 import yaml
 
 from generator.config import validate_config
-from generator.data import Repo, load_demo
+from generator.data import Repo
+from tests.snapshot import load_demo
 from generator.model import Arm, InnateModel
 from generator.model import innate as innate_model
 from generator.plates.innate import arm_cuts, place_stars

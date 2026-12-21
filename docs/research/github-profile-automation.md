@@ -136,7 +136,7 @@ Marker comments keep hand-written intro text safe. The updater rewrites only the
 1. `FireWoSpark/FireWoSpark` is empty and needs the first commit.
 2. No personal website URL is published on the GitHub profile.
 3. No writing RSS/Atom feed exists yet.
-4. The reference generator's default Action still runs `--demo`. A real profile must run `profile generate` or `readme generate` with `username: FireWoSpark`.
+4. A real profile must run `profile generate` or `readme generate` with `username: FireWoSpark` and live GitHub data.
 
 Until a site and feed exist, the writing and website sections can render a short "not published yet" line and start filling automatically once `config.yml` gets the URLs.
 

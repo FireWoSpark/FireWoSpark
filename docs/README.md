@@ -32,7 +32,7 @@ uv build
 
 GitHub Actions 每 12 小时运行一次，也可以手动触发。它会重新生成 SVG、同步 README 图片，并在 `config.yml` 的精选项目有变化时一起提交。Actions 使用自动提供的 `secrets.GITHUB_TOKEN`，本地生成则把 token 放进环境变量 `GITHUB_TOKEN`。说明见 [`USE_CASE.md`](USE_CASE.md)。
 
-介绍 GIF 的生成命令见 [`USE_CASE.md`](USE_CASE.md) 第 10 节。
+仓库状态页见 [`USE_CASE.md`](USE_CASE.md) 第 10 节。介绍 GIF 的生成命令见第 11 节。
 
 <div align="center">
   <img src="../assets/intro/profile-intro.gif" width="850" alt="介绍：主页画什么、有哪些配色、指标如何自动更新">

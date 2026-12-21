@@ -12,7 +12,7 @@ import yaml
 
 from generator import build
 from generator.config import validate_config
-from generator.data import load_demo
+from tests.snapshot import load_demo
 from generator.plates import VARIANTS
 from generator.themes import PALETTES, get_theme
 from tests.contract import rules

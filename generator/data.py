@@ -2,17 +2,14 @@
 
 With a token, a single GraphQL query brings repositories (with languages,
 topics, dates and stars), the contribution calendar and the counters. Without
-one, REST gives everything except the calendar. The demo fixture is a stored
-GraphQL payload, so it runs through the same code as real data.
+one, REST gives everything except the calendar.
 """
 
 from __future__ import annotations
 
-import json
 import logging
 from dataclasses import dataclass
 from datetime import date
-from pathlib import Path
 from typing import Optional
 
 import requests
@@ -21,7 +18,6 @@ logger = logging.getLogger(__name__)
 
 GRAPHQL_URL = "https://api.github.com/graphql"
 REST_URL = "https://api.github.com"
-DEMO_FILE = Path(__file__).resolve().parent / "demo_data.json"
 
 _REPO_FRAGMENT = """
 fragment repo on Repository {
@@ -423,9 +419,3 @@ def fetch(login: str, token: str, extra_repos: list, today: date, http=requests)
     except (KeyError, TypeError, AttributeError, ValueError) as error:
         raise DataError(f"GitHub's GraphQL answer could not be read ({type(error).__name__}: {error}). "
                         "Check that GITHUB_TOKEN is valid.") from error
-
-
-def load_demo() -> Snapshot:
-    """The fictional profile used by --demo, the README images and the tests."""
-    payload = json.loads(DEMO_FILE.read_text(encoding="utf-8"))
-    return from_graphql(payload, date.fromisoformat(payload["today"]))

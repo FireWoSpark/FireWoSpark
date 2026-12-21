@@ -36,7 +36,7 @@ profile generate
 profile preview
 ```
 
-预览文件写到 `assets/theme-previews/`。
+预览文件写到 `assets/theme-previews/`。预览同样读取 `config.yml` 和当前账号的 GitHub 数据。
 
 ## 3. 让精选项目跟着公开仓库走
 
@@ -66,15 +66,15 @@ projects:
 
 星标、语言、最近推送时间每次都从 GitHub 读取，不用手写。
 
-## 4. 只看模板、不访问 GitHub
+## 4. 跑测试
 
-适用：改画面、跑测试、或网络不可用。
+适用：改画面或生成逻辑之后，先确认测试仍然通过。测试使用 `tests/fixtures/` 里的固定快照，不访问 GitHub。
 
 ```bash
-profile generate --demo
+uv run pytest
 ```
 
-demo 使用仓库内的示例数据，不改 `config.yml`，也不改个人主页上的真实 SVG 来源逻辑以外的账号数据。当前仓库有自己的 `config.yml` 时，日常更新应使用不带 `--demo` 的 `profile generate`。
+日常更新主页图请用 `profile generate` 或 `readme generate`，它们读取 `config.yml` 并拉取当前账号的真实数据。
 
 ## 5. 交给 GitHub Actions 定期更新
 
@@ -211,12 +211,6 @@ export GITHUB_TOKEN="$(gh auth token)"
 profile contrib3d
 ```
 
-demo 数据：
-
-```bash
-profile contrib3d --demo
-```
-
 `profile generate` 和 `readme generate` 也会一起生成这 4 张图：
 
 - `assets/generated/contrib-3d.svg`
@@ -228,7 +222,20 @@ profile contrib3d --demo
 
 3D 图需要贡献日历，所以本地和 Actions 都要有 `GITHUB_TOKEN`。没有 token 时，这块会显示没有贡献数据。
 
-## 10. 生成介绍 GIF
+## 10. 生成仓库状态页
+
+适用：在 GitHub Pages 上按仓库查看 Issue、PR，以及本周的 Issue、PR、Release、Commit。
+
+```bash
+export GITHUB_TOKEN="$(gh auth token)"
+profile pages
+```
+
+页面写到 `site/index.html`。左侧是仓库，右侧上方是本周统计，下方是卡片清单。默认只显示打开的内容，可以按状态、类型和标签过滤。
+
+线上地址是 [https://firewospark.github.io/FireWoSpark/](https://firewospark.github.io/FireWoSpark/)。工作流 [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) 每 12 小时重新生成并发布。Pages 的发布方式需要保持为 GitHub Actions。
+
+## 11. 生成介绍 GIF
 
 适用：需要一段不超过 20 秒的介绍，说明主页做什么、有哪些配色、指标如何自动生成。镜头会对生成的 SVG 拉近拉远，并依次展示 `mint`、`raw`、`deep-sky`、`cyanotype`、`ember`、`ink`、`moss` 的浅色和深色预览。
 

@@ -8,7 +8,7 @@ import yaml
 
 from generator import build
 from generator.config import validate_config
-from generator.data import load_demo
+from tests.snapshot import load_demo
 from generator.plates import VARIANTS
 from generator.readme import sync_projects
 
@@ -141,16 +141,19 @@ def test_every_file_the_readmes_point_at_exists_in_the_repository():
             assert resolved.exists(), f"{readme} points at {target}"
 
 
-def test_the_preview_images_are_what_the_demo_mode_draws_today():
-    """`make demo` refreshes them. A fork that has its own config.yml shows its own profile instead."""
-    if (ROOT / "config.yml").exists():
-        pytest.skip("this checkout has its own config.yml: its images are its profile's, not the demo's")
-    config = validate_config(example())
-    for name, svg in build.render_all(config, load_demo()).items():
-        path = ROOT / "assets" / "generated" / name
-        assert path.exists(), f"{name} is missing: run `make demo`"
-        assert path.read_text(encoding="utf-8") == svg, f"{name} is stale: run `make demo`"
-    assert {p.name for p in (ROOT / "assets" / "generated").glob("*.svg")} == FILES
+def test_the_generated_images_exist_after_a_live_run():
+    """This checkout draws its own profile from config.yml and live GitHub data."""
+    generated = ROOT / "assets" / "generated"
+    if not generated.exists():
+        pytest.skip("no generated images yet: run `profile generate`")
+    names = {p.name for p in generated.glob("*.svg")}
+    if not names:
+        pytest.skip("no generated images yet: run `profile generate`")
+    assert names == FILES
+    for name in FILES:
+        path = generated / name
+        assert path.exists(), f"{name} is missing: run `profile generate`"
+        assert path.read_text(encoding="utf-8").startswith("<svg"), f"{name} is not an SVG"
 
 
 def test_sync_projects_rewrites_the_list_and_leaves_the_rest_of_the_file(tmp_path):

@@ -7,9 +7,6 @@
 #   uv sync
 #   profile generate
 #   readme generate
-#
-# Demo mode (no API calls, uses this file directly):
-#   profile generate --demo
 
 # Your GitHub username (required)
 username: innate-dev
